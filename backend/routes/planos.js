@@ -2,15 +2,20 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db');
 
-// Obtener planos de un proyecto
+// Obtener planos de un proyecto o desarrollo
 router.get('/', async (req, res) => {
-  const { proyecto_id } = req.query;
+  const { proyecto_id, desarrollo_id } = req.query;
   try {
-    const query = proyecto_id 
-      ? 'SELECT * FROM planos WHERE proyecto_id = $1 ORDER BY created_at DESC' 
-      : 'SELECT * FROM planos ORDER BY created_at DESC';
-    const params = proyecto_id ? [proyecto_id] : [];
-    
+    let query = 'SELECT * FROM planos WHERE 1=1';
+    const params = [];
+    if (desarrollo_id) {
+      params.push(desarrollo_id);
+      query += ` AND desarrollo_id = $${params.length}`;
+    } else if (proyecto_id) {
+      params.push(proyecto_id);
+      query += ` AND proyecto_id = $${params.length}`;
+    }
+    query += ' ORDER BY created_at DESC';
     const { rows } = await db.query(query, params);
     res.json(rows);
   } catch (error) {

@@ -20,4 +20,13 @@ const authMiddleware = (req, res, next) => {
   }
 };
 
+authMiddleware.requireRole = (...allowedRoles) => (req, res, next) => {
+  const userRole = (req.user?.rol || '').toUpperCase();
+  const normalized = allowedRoles.map((r) => r.toUpperCase());
+  if (!normalized.includes(userRole) && userRole !== 'ADMIN') {
+    return res.status(403).json({ error: 'No tienes permisos para acceder a este módulo.' });
+  }
+  next();
+};
+
 module.exports = authMiddleware;

@@ -2,15 +2,19 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db');
 
-// Obtener lotes
+// Obtener lotes (con filtro opcional por desarrollo_id o plano_id)
 router.get('/', async (req, res) => {
-  const { plano_id } = req.query;
+  const { plano_id, desarrollo_id } = req.query;
   try {
-    let query = 'SELECT * FROM lotes';
+    let query = 'SELECT * FROM lotes WHERE 1=1';
     let params = [];
+    if (desarrollo_id) {
+      params.push(desarrollo_id);
+      query += ` AND desarrollo_id = $${params.length}`;
+    }
     if (plano_id) {
-      query += ' WHERE plano_id = $1';
       params.push(plano_id);
+      query += ` AND plano_id = $${params.length}`;
     }
     query += " ORDER BY NULLIF(regexp_replace(codigo, '\\D', '', 'g'), '')::int NULLS LAST, id ASC";
     const { rows } = await db.query(query, params);

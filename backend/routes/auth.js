@@ -24,7 +24,17 @@ router.post('/login', async (req, res) => {
       { expiresIn: '12h' }
     );
 
-    res.json({ token, user: { id: user.id, nombre: user.nombre, rol: user.rol } });
+    res.json({
+      token,
+      user: {
+        id: user.id,
+        nombre: user.nombre,
+        email: user.email,
+        rol: user.rol || 'ADMIN',
+        whatsapp_numero: user.whatsapp_numero || '',
+        codigo_referido: user.codigo_referido || ''
+      }
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: `Error en el login: ${error.message}` });

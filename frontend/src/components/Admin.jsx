@@ -1,9 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
+import JerarquiasRedPanel from './admin/JerarquiasRedPanel';
+import ComisionesMotorPanel from './admin/ComisionesMotorPanel';
+import AportantesPanel from './admin/AportantesPanel';
+import RecursosPanel from './admin/RecursosPanel';
 
 export default function Admin() {
-  const [activeTab, setActiveTab] = useState('proyectos'); // 'proyectos', 'planos', 'lotes'
+  const currentUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('user') || '{}');
+    } catch {
+      return {};
+    }
+  })();
+  const userRole = (currentUser.rol || 'ADMIN').toUpperCase();
+  const [activeTab, setActiveTab] = useState(
+    userRole === 'PROPIETARIO_APORTANTE' ? 'aportantes' : 'proyectos'
+  );
+  const [desarrollosList, setDesarrollosList] = useState([]);
+  const [selectedDesarrolloId, setSelectedDesarrolloId] = useState(
+    () => localStorage.getItem('active_desarrollo_id') || ''
+  );
   
   const [lotes, setLotes] = useState([]);
   const [proyectos, setProyectos] = useState([]);
@@ -71,6 +89,7 @@ export default function Admin() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    fetchDesarrollos();
     // Siempre cargar todo para que los selects en los modales tengan datos
     fetchProyectos();
     fetchPlanos();
@@ -90,6 +109,31 @@ export default function Admin() {
   }, []);
 
   useEffect(() => {
+    if (selectedDesarrolloId) {
+      localStorage.setItem('active_desarrollo_id', selectedDesarrolloId);
+      fetchLotes(selectedDesarrolloId);
+      fetchPlanos(selectedDesarrolloId);
+    }
+  }, [selectedDesarrolloId]);
+
+  const fetchDesarrollos = async () => {
+    try {
+      const res = await api.get('/desarrollos/admin/all');
+      const list = Array.isArray(res.data) ? res.data : [];
+      setDesarrollosList(list);
+      if (!selectedDesarrolloId && list.length > 0) {
+        const firstActive = list.find((d) => d.estatus !== 'DEMO') || list[0];
+        setSelectedDesarrolloId(String(firstActive.id));
+      }
+    } catch (error) {
+      console.error('Error fetching desarrollos', error);
+    }
+  };
+
+  const activeDesarrollo =
+    desarrollosList.find((d) => String(d.id) === String(selectedDesarrolloId)) || null;
+
+  useEffect(() => {
     if (activeTab === 'lotes') fetchLotes();
     if (activeTab === 'proyectos') fetchProyectos();
     if (activeTab === 'planos') fetchPlanos();
@@ -107,9 +151,10 @@ export default function Admin() {
     if (activeTab === 'configuracion') fetchConfiguracion();
   }, [activeTab]);
 
-  const fetchLotes = async () => {
+  const fetchLotes = async (devId = selectedDesarrolloId) => {
     try {
-      const response = await api.get('/admin/lotes');
+      const q = devId ? `?desarrollo_id=${devId}` : '';
+      const response = await api.get(`/admin/lotes${q}`);
       setLotes(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       handleAuthError(error);
@@ -125,9 +170,10 @@ export default function Admin() {
     }
   };
 
-  const fetchPlanos = async () => {
+  const fetchPlanos = async (devId = selectedDesarrolloId) => {
     try {
-      const response = await api.get('/admin/planos');
+      const q = devId ? `?desarrollo_id=${devId}` : '';
+      const response = await api.get(`/admin/planos${q}`);
       setPlanos(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       handleAuthError(error);
@@ -597,6 +643,34 @@ export default function Admin() {
           </button>
 
           <div className="pt-4 mt-4 border-t border-stone-100">
+            <h3 className="px-4 text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">Ecosistema Multi-Desarrollo</h3>
+            <button
+              onClick={() => setActiveTab('jerarquias')}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === 'jerarquias' ? 'bg-[#b91c1c] text-white shadow-lg shadow-red-900/20' : 'text-stone-500 hover:bg-stone-50 hover:text-stone-900'}`}
+            >
+              Red y Jerarquías
+            </button>
+            <button
+              onClick={() => setActiveTab('comisiones_motor')}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === 'comisiones_motor' ? 'bg-[#b91c1c] text-white shadow-lg shadow-red-900/20' : 'text-stone-500 hover:bg-stone-50 hover:text-stone-900'}`}
+            >
+              Motor Comisiones
+            </button>
+            <button
+              onClick={() => setActiveTab('aportantes')}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === 'aportantes' ? 'bg-[#b91c1c] text-white shadow-lg shadow-red-900/20' : 'text-stone-500 hover:bg-stone-50 hover:text-stone-900'}`}
+            >
+              Aportantes / Portal
+            </button>
+            <button
+              onClick={() => setActiveTab('recursos')}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === 'recursos' ? 'bg-[#b91c1c] text-white shadow-lg shadow-red-900/20' : 'text-stone-500 hover:bg-stone-50 hover:text-stone-900'}`}
+            >
+              Centro de Recursos
+            </button>
+          </div>
+
+          <div className="pt-4 mt-4 border-t border-stone-100">
             <h3 className="px-4 text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">Finanzas</h3>
             
             <button 
@@ -664,11 +738,39 @@ export default function Admin() {
       {/* Main Content Area */}
       <main className="flex-1 ml-64 p-10 bg-stone-50 overflow-y-auto">
         <div className="max-w-6xl mx-auto">
+          {/* SELECTOR GLOBAL PERSISTENTE DE DESARROLLO ACTIVO */}
+          <div className="mb-6 bg-white rounded-2xl border border-stone-200 px-5 py-3.5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone-400">Desarrollo Activo:</span>
+              <select
+                value={selectedDesarrolloId}
+                onChange={(e) => setSelectedDesarrolloId(e.target.value)}
+                className="px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-sm font-bold text-stone-900 focus:outline-none focus:border-[#b91c1c]"
+              >
+                <option value="">Todos los Desarrollos</option>
+                {desarrollosList.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.nombre} ({d.estatus}) — {d.total_lotes} lotes
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-center gap-2 text-xs">
+              <span className="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 font-bold">
+                Rol: {userRole}
+              </span>
+              {activeDesarrollo && (
+                <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold">
+                  {activeDesarrollo.disponibles} disp. / {activeDesarrollo.total_lotes} totales
+                </span>
+              )}
+            </div>
+          </div>
           
           {/* Header */}
           <header className="flex justify-between items-center mb-10">
             <div>
-              <h1 className="text-3xl font-['Outfit'] font-bold text-stone-900 capitalize">Gestión de {activeTab}</h1>
+              <h1 className="text-3xl font-['Outfit'] font-bold text-stone-900 capitalize">Gestión de {activeTab.replace(/_/g, ' ')}</h1>
               <p className="text-stone-500 mt-1">Panel de control y configuración del sistema.</p>
             </div>
             {activeTab === 'proyectos' && (
@@ -1235,6 +1337,21 @@ export default function Admin() {
                 </tbody>
               </table>
             </div>
+          )}
+
+          {activeTab === 'jerarquias' && <JerarquiasRedPanel userRole={userRole} />}
+          {activeTab === 'comisiones_motor' && (
+            <ComisionesMotorPanel
+              activeDesarrollo={activeDesarrollo}
+              userRole={userRole}
+              onDesarrolloUpdated={fetchDesarrollos}
+            />
+          )}
+          {activeTab === 'aportantes' && (
+            <AportantesPanel activeDesarrollo={activeDesarrollo} userRole={userRole} />
+          )}
+          {activeTab === 'recursos' && (
+            <RecursosPanel activeDesarrollo={activeDesarrollo} userRole={userRole} />
           )}
 
           {activeTab === 'configuracion' && (

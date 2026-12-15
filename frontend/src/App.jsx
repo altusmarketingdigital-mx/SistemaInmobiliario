@@ -1,14 +1,24 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import ProjectList from './components/ProjectList';
 import PublicMap from './components/PublicMap';
+import DesarrolloDetalle from './components/DesarrolloDetalle';
 import Admin from './components/Admin';
 import Login from './components/Login';
 import ProtectedRoute from './components/ProtectedRoute';
+import { resolveReferralAdvisor, buildWhatsAppUrl } from './utils/referral';
 
 function App() {
   const location = useLocation();
-  const isAdminRoute = location.pathname.startsWith('/admin') || location.pathname === '/login';
+  const isAdminRoute =
+    location.pathname.startsWith('/admin') ||
+    location.pathname.startsWith('/app') ||
+    location.pathname === '/login';
+  const [advisor, setAdvisor] = useState(null);
+
+  useEffect(() => {
+    resolveReferralAdvisor().then(setAdvisor);
+  }, [location.search, location.hash]);
 
   return (
     <div className="min-h-screen bg-white font-['Plus_Jakarta_Sans'] text-stone-900 selection:bg-[#b91c1c] selection:text-white flex flex-col">
@@ -68,9 +78,15 @@ function App() {
       <main className={`flex-1 flex flex-col ${!isAdminRoute ? 'pt-20' : ''}`}>
         <Routes>
           <Route path="/" element={<ProjectList />} />
+          <Route path="/desarrollos/:slug" element={<DesarrolloDetalle />} />
           <Route path="/proyecto/:id" element={<PublicMap />} />
           <Route path="/login" element={<Login />} />
           <Route path="/admin/*" element={
+            <ProtectedRoute>
+              <Admin />
+            </ProtectedRoute>
+          } />
+          <Route path="/app/*" element={
             <ProtectedRoute>
               <Admin />
             </ProtectedRoute>
@@ -81,7 +97,7 @@ function App() {
       {/* FLOATING WHATSAPP BUTTON */}
       {!isAdminRoute && (
         <a 
-          href="https://wa.me/523312345678" 
+          href={buildWhatsAppUrl(advisor?.whatsapp_numero, `Hola${advisor ? ' ' + advisor.nombre : ''}, me interesa información de los desarrollos de Invertickets SAPI.`)} 
           target="_blank" 
           rel="noopener noreferrer" 
           className="fixed bottom-8 right-8 z-50 flex items-center justify-center w-16 h-16 bg-green-500 text-white rounded-full shadow-[0_10px_25px_rgba(34,197,94,0.5)] hover:scale-110 hover:-translate-y-2 transition-all duration-300 group"

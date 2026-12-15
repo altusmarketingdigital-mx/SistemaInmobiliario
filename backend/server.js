@@ -101,10 +101,16 @@ const cobranzaRoutes = require('./routes/cobranza');
 const empleadosRoutes = require('./routes/empleados');
 const nominaRoutes = require('./routes/nomina');
 const configuracionRoutes = require('./routes/configuracion');
+const desarrollosRoutes = require('./routes/desarrollos');
+const jerarquiasRoutes = require('./routes/jerarquias');
+const comisionesMotorRoutes = require('./routes/comisionesMotor');
+const aportantesRoutes = require('./routes/aportantes');
+const recursosRoutes = require('./routes/recursos');
 
-// Uso de rutas (Protegidas por authMiddleware excepto publicProyectos)
+// Uso de rutas (Protegidas por authMiddleware excepto publicProyectos y desarrollos públicos)
 app.use('/api/auth', authRoutes);
 app.use('/api/proyectos', publicProyectosRoutes); // Rutas públicas para el frontend sin login
+app.use('/api/desarrollos', desarrollosRoutes); // Web corporativa multi-desarrollo + leads (?ref)
 
 app.use('/api/admin/proyectos', authMiddleware, proyectosRoutes);
 app.use('/api/admin/lotes', authMiddleware, lotesRoutes);
@@ -121,6 +127,10 @@ app.use('/api/admin/cobranza', authMiddleware, cobranzaRoutes);
 app.use('/api/admin/empleados', authMiddleware, empleadosRoutes);
 app.use('/api/admin/nomina', authMiddleware, nominaRoutes);
 app.use('/api/admin/configuracion', authMiddleware, configuracionRoutes);
+app.use('/api/admin/jerarquias', authMiddleware, jerarquiasRoutes);
+app.use('/api/admin/comisiones-motor', authMiddleware, comisionesMotorRoutes);
+app.use('/api/admin/aportantes', authMiddleware, aportantesRoutes);
+app.use('/api/admin/recursos', authMiddleware, recursosRoutes);
 
 const PORT = process.env.PORT || 5000;
 if (process.env.NODE_ENV !== 'production' && require.main === module) {
