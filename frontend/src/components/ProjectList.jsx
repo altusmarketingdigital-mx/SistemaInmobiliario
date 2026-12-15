@@ -1,5 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  MapPin,
+  ArrowRight,
+  Trees,
+  ShieldCheck,
+  Sparkles,
+  MessageCircle,
+  Building2,
+  Compass,
+  CheckCircle2,
+} from 'lucide-react';
 import api from '../api';
 import { resolveReferralAdvisor, buildWhatsAppUrl, getStoredReferralCode } from '../utils/referral';
 
@@ -8,7 +19,7 @@ export default function ProjectList() {
   const [loading, setLoading] = useState(true);
   const [filtro, setFiltro] = useState('TODOS');
   const [advisor, setAdvisor] = useState(null);
-  const [leadTab, setLeadTab] = useState('INVERSIONISTA'); // INVERSIONISTA | APORTANTE | ASESOR
+  const [leadTab, setLeadTab] = useState('INVERSIONISTA');
   const [leadForm, setLeadForm] = useState({ nombre: '', telefono: '', email: '', mensaje: '', desarrollo_id: '' });
   const [leadSent, setLeadSent] = useState('');
 
@@ -27,11 +38,7 @@ export default function ProjectList() {
     fetchDesarrollos();
   }, []);
 
-  const filtered = desarrollos.filter((d) => {
-    if (filtro === 'TODOS') return true;
-    return d.estatus === filtro;
-  });
-
+  const filtered = desarrollos.filter((d) => (filtro === 'TODOS' ? true : d.estatus === filtro));
   const featured = desarrollos[0] || null;
 
   const handleLeadSubmit = async (e) => {
@@ -42,7 +49,7 @@ export default function ProjectList() {
         tipo_lead: leadTab,
         codigo_referido_usado: getStoredReferralCode(),
       });
-      setLeadSent('¡Registro enviado! Un asesor se pondrá en contacto contigo.');
+      setLeadSent('¡Solicitud registrada! Nuestro equipo o tu asesor asignado te contactará pronto.');
       setLeadForm({ nombre: '', telefono: '', email: '', mensaje: '', desarrollo_id: '' });
     } catch (err) {
       alert(err.response?.data?.error || 'Error al enviar solicitud.');
@@ -50,45 +57,48 @@ export default function ProjectList() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-white text-stone-900 font-['Plus_Jakarta_Sans'] selection:bg-[#b91c1c]/15">
-      {/* HERO INSTITUCIONAL INVERTICKETS SAPI */}
-      <section className="relative w-full overflow-hidden bg-gradient-to-b from-white via-[#FAFAFA] to-white border-b border-stone-200/70">
-        <div className="absolute top-0 right-0 w-[45%] h-[80%] bg-red-50/40 blur-[120px] rounded-full pointer-events-none"></div>
+    <div className="w-full min-h-screen bg-[#F8FAFC] text-[#0F172A] font-['Inter'] selection:bg-amber-500/20">
+      {/* HERO SECTION DE IMPACTO VISUAL (MIDNIGHT NAVY + CHAMPAGNE GOLD) */}
+      <section className="relative w-full overflow-hidden bg-[#0F172A] text-white">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-20"
+          style={{ backgroundImage: "url('/planos/barra-navidad.png')" }}
+        ></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0F172A] via-[#0F172A]/95 to-[#1E293B]/90"></div>
+        <div className="absolute -top-32 -right-32 w-96 h-96 bg-amber-500/15 rounded-full blur-[120px] pointer-events-none"></div>
 
-        <div className="max-w-7xl mx-auto px-6 py-14 lg:py-20 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-stone-200 bg-white shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-[#b91c1c] animate-pulse"></span>
-              <span className="text-stone-700 text-[11px] font-bold tracking-[0.18em] uppercase">
-                Invertickets SAPI · Ecosistema Inmobiliario
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold tracking-wider uppercase">
+                <Sparkles className="w-3.5 h-3.5" /> Invertickets SAPI · Real Estate
               </span>
+              {advisor && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Asesor: {advisor.nombre}
+                </span>
+              )}
             </div>
 
-            {advisor && (
-              <div className="inline-flex items-center gap-2 ml-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-                Atendido por: <strong>{advisor.nombre}</strong>
-              </div>
-            )}
-
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-['Outfit'] font-black text-stone-900 tracking-tight leading-[1.06]">
-              Inversión inteligente y{' '}
-              <span className="text-[#b91c1c]">desarrollos</span> de alto valor.
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-['Plus_Jakarta_Sans'] font-bold tracking-tight leading-[1.08] text-white">
+              Patrimonio inmobiliario con{' '}
+              <span className="text-amber-400">precisión financiera</span> y plusvalía real.
             </h1>
 
-            <p className="text-stone-500 text-base sm:text-lg max-w-xl leading-relaxed font-medium">
-              Comercializamos desarrollos inmobiliarios estratégicos y estructuramos alianzas de aportación de tierra con trazabilidad digital en tiempo real.
+            <p className="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+              Explora nuestros desarrollos estratégicos, visualiza lotes disponibles en planos interactivos con capas satelitales KML y estructura alianzas de aportación de tierra.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
                 href="#desarrollos"
                 onClick={(e) => {
                   e.preventDefault();
                   document.getElementById('desarrollos')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="px-7 py-3.5 rounded-full bg-stone-900 hover:bg-[#b91c1c] text-white font-bold text-sm transition-all shadow-md"
+                className="inline-flex items-center gap-2 px-7 py-3.5 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0F172A] font-bold text-sm transition-all shadow-md"
               >
-                Explorar Desarrollos
+                Explorar Desarrollos <ArrowRight className="w-4 h-4" />
               </a>
               <a
                 href="#contacto"
@@ -97,63 +107,64 @@ export default function ProjectList() {
                   setLeadTab('APORTANTE');
                   document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="px-6 py-3.5 rounded-full bg-white hover:bg-stone-50 text-stone-800 border border-stone-200 font-bold text-sm transition-all shadow-xs"
+                className="inline-flex items-center gap-2 px-6 py-3.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/20 font-semibold text-sm transition-all"
               >
-                Aporta tu Terreno
+                Aporta tu Propiedad
               </a>
             </div>
 
-            <div className="grid grid-cols-3 gap-6 pt-6 border-t border-stone-200/80 max-w-lg">
+            <div className="grid grid-cols-3 gap-6 pt-6 border-t border-white/10 max-w-lg tabular-nums">
               <div>
-                <span className="block text-2xl sm:text-3xl font-['Outfit'] font-black text-stone-900">
+                <span className="block text-2xl sm:text-3xl font-['Plus_Jakarta_Sans'] font-bold text-white">
                   {desarrollos.length}
                 </span>
-                <span className="text-xs font-medium text-stone-500">Desarrollos activos</span>
+                <span className="text-xs text-slate-400">Desarrollos activos</span>
               </div>
               <div>
-                <span className="block text-2xl sm:text-3xl font-['Outfit'] font-black text-stone-900">
+                <span className="block text-2xl sm:text-3xl font-['Plus_Jakarta_Sans'] font-bold text-emerald-400">
                   {desarrollos.reduce((acc, d) => acc + (d.total_lotes || 0), 0)}+
                 </span>
-                <span className="text-xs font-medium text-stone-500">Lotes trazados</span>
+                <span className="text-xs text-slate-400">Lotes trazados</span>
               </div>
               <div>
-                <span className="block text-2xl sm:text-3xl font-['Outfit'] font-black text-[#b91c1c]">100%</span>
-                <span className="text-xs font-medium text-stone-500">Digital &amp; KML</span>
+                <span className="block text-2xl sm:text-3xl font-['Plus_Jakarta_Sans'] font-bold text-amber-400">
+                  100%
+                </span>
+                <span className="text-xs text-slate-400">Digital &amp; KML</span>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="relative rounded-[2rem] bg-white p-4 sm:p-5 border border-stone-200/90 shadow-[0_20px_50px_rgba(0,0,0,0.06)]">
-              <div className="aspect-[16/10] rounded-2xl overflow-hidden bg-[#FAFAFA] border border-stone-200/60 relative">
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl bg-white/10 backdrop-blur-md p-4 border border-white/15 shadow-2xl">
+              <div className="aspect-[16/10] rounded-xl overflow-hidden bg-slate-900 relative">
                 <img
                   src="/planos/barra-navidad.png"
                   alt="Masterplan Invertickets SAPI"
-                  className="w-full h-full object-cover object-center"
+                  className="w-full h-full object-cover opacity-90"
                 />
-                <div className="absolute top-3.5 left-3.5 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-stone-200/80 shadow-xs flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span className="text-[11px] font-bold text-stone-800 uppercase tracking-wider">
-                    Visor Dual SVG + KML Satelital
+                <div className="absolute top-3 left-3 bg-[#0F172A]/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span className="text-[11px] font-semibold text-white uppercase tracking-wider">
+                    Visor Dual SVG + KML
                   </span>
                 </div>
               </div>
-
-              <div className="mt-4 flex items-center justify-between px-2">
+              <div className="mt-4 flex items-center justify-between px-1">
                 <div>
-                  <span className="block text-[11px] font-bold uppercase tracking-widest text-[#b91c1c]">
-                    {featured?.municipio_estado || 'Jalisco, México'}
+                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+                    {featured?.municipio_estado || 'Ameca, Jalisco'}
                   </span>
-                  <h2 className="text-lg font-['Outfit'] font-extrabold text-stone-900">
+                  <h2 className="text-lg font-['Plus_Jakarta_Sans'] font-bold text-white">
                     {featured?.nombre || 'Bosques del Águila'}
                   </h2>
                 </div>
                 {featured && (
                   <Link
                     to={`/desarrollos/${featured.slug}`}
-                    className="px-4 py-2 rounded-xl bg-stone-900 hover:bg-[#b91c1c] text-white text-xs font-bold transition-colors"
+                    className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0F172A] text-xs font-bold transition-colors"
                   >
-                    Explorar Mapa
+                    Abrir Mapa
                   </Link>
                 )}
               </div>
@@ -162,30 +173,28 @@ export default function ProjectList() {
         </div>
       </section>
 
-      {/* CATÁLOGO DINÁMICO DE DESARROLLOS */}
-      <section className="max-w-7xl mx-auto px-6 py-20" id="desarrollos">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+      {/* CATÁLOGO DE LUJO DE DESARROLLOS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-20" id="desarrollos">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
           <div>
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#b91c1c] block mb-2">
-              Portafolio Invertickets SAPI
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-600 block mb-2">
+              Portafolio Exclusivo
             </span>
-            <h2 className="text-3xl md:text-5xl font-['Outfit'] font-black text-stone-900 tracking-tight mb-3">
+            <h2 className="text-3xl md:text-4xl font-['Plus_Jakarta_Sans'] font-bold text-[#0F172A] tracking-tight mb-2">
               Desarrollos en Comercialización
             </h2>
-            <p className="text-stone-500 text-base md:text-lg max-w-2xl font-medium">
-              Consulta amenidades, planos interactivos por etapas, capas georreferenciadas KML y disponibilidad en vivo.
+            <p className="text-slate-500 text-base max-w-2xl">
+              Disponibilidad en tiempo real, amenidades premium y planos lotificados listos para cotizar.
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 bg-[#FAFAFA] p-1.5 rounded-2xl border border-stone-200 self-start">
+          <div className="inline-flex items-center gap-1.5 bg-white p-1.5 rounded-xl border border-slate-200 shadow-xs self-start">
             {['TODOS', 'ACTIVO', 'PREVENTA'].map((tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setFiltro(tab)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  filtro === tab
-                    ? 'bg-white text-stone-900 shadow-xs border border-stone-200/80'
-                    : 'text-stone-500 hover:text-stone-900'
+                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+                  filtro === tab ? 'bg-[#0F172A] text-white shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'
                 }`}
               >
                 {tab === 'TODOS' ? 'Todos' : tab === 'ACTIVO' ? 'Activos' : 'Preventa'}
@@ -195,117 +204,149 @@ export default function ProjectList() {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-24">
-            <div className="w-12 h-12 border-4 border-stone-200 border-t-[#b91c1c] rounded-full animate-spin"></div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {[1, 2].map((s) => (
+              <div key={s} className="bg-white rounded-2xl border border-slate-200 p-6 h-96 animate-pulse">
+                <div className="h-48 bg-slate-200 rounded-xl mb-4"></div>
+                <div className="h-6 bg-slate-200 rounded w-1/2 mb-2"></div>
+                <div className="h-4 bg-slate-100 rounded w-3/4"></div>
+              </div>
+            ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {filtered.map((dev) => {
               const dispPct =
                 dev.total_lotes > 0 ? Math.round((dev.disponibles * 100) / dev.total_lotes) : 100;
               return (
-                <Link
-                  to={`/desarrollos/${dev.slug}`}
+                <div
                   key={dev.id}
-                  className="group block bg-white rounded-[2rem] overflow-hidden border border-stone-200/90 hover:border-stone-300 shadow-[0_6px_24px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_44px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1"
+                  className="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between"
                 >
-                  <div className="h-60 overflow-hidden relative bg-[#F5F5F4] border-b border-stone-100">
-                    <img
-                      src={dev.imagen_portada_url || '/planos/barra-navidad.png'}
-                      alt={dev.nombre}
-                      className="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="absolute top-4 left-4 flex gap-2">
-                      <span className="bg-white/95 backdrop-blur-md border border-stone-200 px-3 py-1 rounded-full text-[11px] font-bold text-stone-800 uppercase">
-                        {dev.estatus}
-                      </span>
-                      <span className="bg-stone-900/90 text-white px-3 py-1 rounded-full text-[11px] font-bold uppercase">
-                        {dev.tipo_esquema}
-                      </span>
-                    </div>
-                    <div className="absolute top-4 right-4 bg-white/95 px-3.5 py-1.5 rounded-full border border-stone-200 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                      <span className="text-[11px] font-bold text-stone-800">
-                        {dispPct}% Disponible
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="p-7 space-y-4">
-                    <div>
-                      <p className="text-[#b91c1c] font-bold text-[11px] tracking-[0.16em] uppercase mb-1">
-                        {dev.municipio_estado || dev.ubicacion}
-                      </p>
-                      <h3 className="text-2xl font-['Outfit'] font-extrabold text-stone-900 group-hover:text-[#b91c1c] transition-colors">
-                        {dev.nombre}
-                      </h3>
-                    </div>
-
-                    <p className="text-stone-500 text-sm leading-relaxed line-clamp-2 font-medium">
-                      {dev.descripcion_corta}
-                    </p>
-
-                    {Array.isArray(dev.amenidades) && dev.amenidades.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {dev.amenidades.slice(0, 3).map((am, i) => (
-                          <span
-                            key={i}
-                            className="px-2.5 py-1 rounded-lg bg-[#FAFAFA] border border-stone-200 text-[11px] font-semibold text-stone-600"
-                          >
-                            {am.split('(')[0].trim()}
-                          </span>
-                        ))}
+                  <div>
+                    <div className="h-56 overflow-hidden relative bg-slate-100 border-b border-slate-200">
+                      <img
+                        src={dev.imagen_portada_url || '/planos/barra-navidad.png'}
+                        alt={dev.nombre}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute top-4 left-4 flex gap-2">
+                        <span className="bg-[#0F172A]/90 text-white px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wide">
+                          {dev.estatus}
+                        </span>
+                        <span className="bg-amber-500 text-[#0F172A] px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide">
+                          {dev.tipo_esquema}
+                        </span>
                       </div>
-                    )}
+                      <div className="absolute top-4 right-4 bg-[#ECFDF5] border border-emerald-200 px-3 py-1 rounded-full flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-[#059669]"></span>
+                        <span className="text-[11px] font-bold text-[#059669] tabular-nums">
+                          {dispPct}% Disponible
+                        </span>
+                      </div>
+                    </div>
 
-                    <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
-                      <span className="text-xs font-bold text-stone-500">
-                        {dev.total_lotes > 0
-                          ? `${dev.disponibles} de ${dev.total_lotes} lotes disponibles`
-                          : `${dev.superficie_total_has || 70} hectáreas · Preventa`}
-                      </span>
-                      <span className="text-stone-900 font-bold text-sm group-hover:text-[#b91c1c]">
-                        Ver Desarrollo →
-                      </span>
+                    <div className="p-6 space-y-4">
+                      <div>
+                        <p className="inline-flex items-center gap-1.5 text-amber-600 font-semibold text-xs uppercase tracking-wider mb-1">
+                          <MapPin className="w-3.5 h-3.5" /> {dev.municipio_estado || dev.ubicacion}
+                        </p>
+                        <h3 className="text-2xl font-['Plus_Jakarta_Sans'] font-bold text-[#0F172A]">
+                          {dev.nombre}
+                        </h3>
+                      </div>
+
+                      <p className="text-slate-600 text-sm leading-relaxed line-clamp-2">
+                        {dev.descripcion_corta}
+                      </p>
+
+                      {Array.isArray(dev.amenidades) && dev.amenidades.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {dev.amenidades.slice(0, 3).map((am, i) => (
+                            <span
+                              key={i}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-slate-200 text-xs font-medium text-slate-700"
+                            >
+                              <Trees className="w-3 h-3 text-[#059669]" /> {am.split('(')[0].trim()}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
-                </Link>
+
+                  <div className="px-6 py-4 bg-[#F8FAFC] border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-xs font-semibold text-slate-600 tabular-nums">
+                      {dev.total_lotes > 0
+                        ? `${dev.disponibles} de ${dev.total_lotes} lotes disponibles`
+                        : `${dev.superficie_total_has || 70} hectáreas · Preventa`}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={buildWhatsAppUrl(
+                          advisor?.whatsapp_numero,
+                          `Hola${advisor ? ' ' + advisor.nombre : ''}, me interesa información de ${dev.nombre}.`
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+                      </a>
+                      <Link
+                        to={`/desarrollos/${dev.slug}`}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold transition-colors"
+                      >
+                        Ver Plano <Compass className="w-3.5 h-3.5 text-amber-400" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
               );
             })}
           </div>
         )}
       </section>
 
-      {/* SECCIÓN CRM: INVERSIONISTAS, APORTA TU TERRENO Y ÚNETE COMO ASESOR */}
-      <section className="bg-[#FAFAFA] py-20 border-t border-stone-200/80" id="contacto">
-        <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      {/* SECCIÓN CRM & CONVERSIÓN DIRECTA */}
+      <section className="bg-white py-16 lg:py-20 border-t border-slate-200" id="contacto">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5 space-y-5">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#b91c1c] block">
-              Alianzas &amp; Comercialización
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-600 block">
+              Invertickets SAPI
             </span>
-            <h2 className="text-4xl font-['Outfit'] font-black text-stone-900 tracking-tight leading-tight">
-              Inversión, Aportación de Tierra o Red Comercial
+            <h2 className="text-3xl font-['Plus_Jakarta_Sans'] font-bold text-[#0F172A] tracking-tight leading-tight">
+              Invierte, aporta tu tierra o únete a nuestra red comercial
             </h2>
-            <p className="text-stone-500 text-base leading-relaxed font-medium">
-              Selecciona tu perfil para recibir atención directa de nuestro equipo o de tu asesor asignado.
+            <p className="text-slate-600 text-sm leading-relaxed">
+              Atención directa por WhatsApp o registro inmediato en nuestro CRM con seguimiento personalizado.
             </p>
             <div className="space-y-3 pt-2">
+              <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 flex items-center gap-3">
+                <ShieldCheck className="w-5 h-5 text-[#059669] shrink-0" />
+                <span className="text-xs font-semibold text-slate-700">Certeza jurídica y contratos auditados</span>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 flex items-center gap-3">
+                <Building2 className="w-5 h-5 text-amber-600 shrink-0" />
+                <span className="text-xs font-semibold text-slate-700">Esquemas propios, solo venta y aportación</span>
+              </div>
               <a
                 href={buildWhatsAppUrl(
                   advisor?.whatsapp_numero,
-                  `Hola${advisor ? ' ' + advisor.nombre : ''}, solicito información sobre los desarrollos de Invertickets SAPI.`
+                  `Hola${advisor ? ' ' + advisor.nombre : ''}, solicito información sobre Invertickets SAPI.`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors shadow-sm"
+                className="flex items-center justify-center gap-2 w-full py-3.5 min-h-[44px] rounded-xl bg-[#059669] hover:bg-emerald-700 text-white font-bold text-sm transition-colors shadow-sm"
               >
-                Chatear por WhatsApp {advisor ? `con ${advisor.nombre}` : 'Directo'}
+                <MessageCircle className="w-4 h-4" />
+                WhatsApp Directo {advisor ? `(${advisor.nombre})` : ''}
               </a>
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white rounded-3xl shadow-[0_12px_40px_rgba(0,0,0,0.05)] p-8 border border-stone-200/80">
-            <div className="flex flex-wrap gap-2 mb-6 bg-[#FAFAFA] p-1.5 rounded-2xl border border-stone-200">
+          <div className="lg:col-span-7 bg-[#F8FAFC] rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+            <div className="flex flex-wrap gap-2 mb-6 bg-white p-1.5 rounded-xl border border-slate-200">
               {[
                 { id: 'INVERSIONISTA', label: 'Quiero Invertir' },
                 { id: 'APORTANTE', label: 'Aporta tu Terreno' },
@@ -318,8 +359,8 @@ export default function ProjectList() {
                     setLeadTab(t.id);
                     setLeadSent('');
                   }}
-                  className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all ${
-                    leadTab === t.id ? 'bg-stone-900 text-white shadow-xs' : 'text-stone-600 hover:text-stone-900'
+                  className={`flex-1 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all ${
+                    leadTab === t.id ? 'bg-[#0F172A] text-white shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'
                   }`}
                 >
                   {t.label}
@@ -328,7 +369,7 @@ export default function ProjectList() {
             </div>
 
             {leadSent && (
-              <div className="mb-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">
+              <div className="mb-5 p-4 rounded-xl bg-[#ECFDF5] border border-emerald-200 text-[#059669] text-sm font-semibold">
                 {leadSent}
               </div>
             )}
@@ -340,7 +381,7 @@ export default function ProjectList() {
                   value={leadForm.nombre}
                   onChange={(e) => setLeadForm({ ...leadForm, nombre: e.target.value })}
                   placeholder="Nombre Completo"
-                  className="w-full bg-[#FAFAFA] border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#b91c1c]"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#0F172A]"
                   required
                 />
                 <input
@@ -348,7 +389,7 @@ export default function ProjectList() {
                   value={leadForm.telefono}
                   onChange={(e) => setLeadForm({ ...leadForm, telefono: e.target.value })}
                   placeholder="Teléfono / WhatsApp"
-                  className="w-full bg-[#FAFAFA] border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#b91c1c]"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#0F172A]"
                   required
                 />
               </div>
@@ -358,13 +399,13 @@ export default function ProjectList() {
                   value={leadForm.email}
                   onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
                   placeholder="Correo Electrónico"
-                  className="w-full bg-[#FAFAFA] border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#b91c1c]"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#0F172A]"
                   required
                 />
                 <select
                   value={leadForm.desarrollo_id}
                   onChange={(e) => setLeadForm({ ...leadForm, desarrollo_id: e.target.value })}
-                  className="w-full bg-[#FAFAFA] border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#b91c1c]"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#0F172A]"
                 >
                   <option value="">Desarrollo de interés (Opcional)</option>
                   {desarrollos.map((d) => (
@@ -378,33 +419,26 @@ export default function ProjectList() {
                 rows="3"
                 value={leadForm.mensaje}
                 onChange={(e) => setLeadForm({ ...leadForm, mensaje: e.target.value })}
-                placeholder={
-                  leadTab === 'APORTANTE'
-                    ? 'Ubicación, hectáreas aproximadas y estatus legal de tu predio...'
-                    : leadTab === 'ASESOR'
-                    ? 'Cuéntanos tu experiencia comercial inmobiliaria...'
-                    : 'Me interesa conocer disponibilidad y financiamiento...'
-                }
-                className="w-full bg-[#FAFAFA] border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#b91c1c] resize-none"
+                placeholder="Cuéntanos qué buscas o los detalles de tu predio..."
+                className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#0F172A] resize-none"
               ></textarea>
               <button
                 type="submit"
-                className="w-full bg-[#b91c1c] hover:bg-red-800 text-white font-bold text-sm py-3.5 rounded-xl transition-colors"
+                className="w-full min-h-[44px] bg-[#0F172A] hover:bg-amber-600 text-white font-bold text-sm py-3.5 rounded-xl transition-colors shadow-sm"
               >
-                Enviar Solicitud ({leadTab === 'APORTANTE' ? 'Aportación' : leadTab === 'ASESOR' ? 'Red de Asesores' : 'Información'})
+                Enviar Solicitud
               </button>
             </form>
           </div>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="bg-white border-t border-stone-200 py-10">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-stone-500 md:pr-24">
+      <footer className="bg-[#0F172A] text-slate-400 py-8 border-t border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs md:pr-24">
           <p>&copy; {new Date().getFullYear()} Invertickets SAPI · 1K6 Constructora e Inmobiliaria.</p>
           <div className="flex items-center gap-6">
-            <Link to="/proyecto/1" className="hover:text-[#b91c1c]">Demo Barra de Navidad</Link>
-            <Link to="/admin" className="font-bold text-stone-800 hover:text-[#b91c1c]">Portal Administrativo</Link>
+            <Link to="/proyecto/1" className="hover:text-amber-400 transition-colors">Demo Barra de Navidad</Link>
+            <Link to="/login" className="font-semibold text-white hover:text-amber-400 transition-colors">Acceso Administrativo</Link>
           </div>
         </div>
       </footer>

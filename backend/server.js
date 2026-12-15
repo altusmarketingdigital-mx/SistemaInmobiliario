@@ -106,6 +106,7 @@ const jerarquiasRoutes = require('./routes/jerarquias');
 const comisionesMotorRoutes = require('./routes/comisionesMotor');
 const aportantesRoutes = require('./routes/aportantes');
 const recursosRoutes = require('./routes/recursos');
+const pagosCobranzaRoutes = require('./routes/pagosCobranza');
 
 // Uso de rutas (Protegidas por authMiddleware excepto publicProyectos y desarrollos públicos)
 app.use('/api/auth', authRoutes);
@@ -131,6 +132,7 @@ app.use('/api/admin/jerarquias', authMiddleware, jerarquiasRoutes);
 app.use('/api/admin/comisiones-motor', authMiddleware, comisionesMotorRoutes);
 app.use('/api/admin/aportantes', authMiddleware, aportantesRoutes);
 app.use('/api/admin/recursos', authMiddleware, recursosRoutes);
+app.use('/api/admin/pagos-cobranza', authMiddleware, pagosCobranzaRoutes);
 
 const PORT = process.env.PORT || 5000;
 if (process.env.NODE_ENV !== 'production' && require.main === module) {

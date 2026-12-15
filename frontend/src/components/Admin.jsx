@@ -1,12 +1,27 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Map,
+  Users,
+  Wallet,
+  Network,
+  FolderOpen,
+  Building2,
+  Plus,
+  LogOut,
+  Menu,
+} from 'lucide-react';
 import api from '../api';
+import ResumenEjecutivoPanel from './admin/ResumenEjecutivoPanel';
 import JerarquiasRedPanel from './admin/JerarquiasRedPanel';
 import ComisionesMotorPanel from './admin/ComisionesMotorPanel';
 import AportantesPanel from './admin/AportantesPanel';
 import RecursosPanel from './admin/RecursosPanel';
+import PagosCobranzaPanel from './admin/PagosCobranzaPanel';
 
 export default function Admin() {
+  const location = useLocation();
   const currentUser = (() => {
     try {
       return JSON.parse(localStorage.getItem('user') || '{}');
@@ -15,13 +30,20 @@ export default function Admin() {
     }
   })();
   const userRole = (currentUser.rol || 'ADMIN').toUpperCase();
-  const [activeTab, setActiveTab] = useState(
-    userRole === 'PROPIETARIO_APORTANTE' ? 'aportantes' : 'proyectos'
-  );
+  const [activeTab, setActiveTab] = useState(() => {
+    if (location.pathname.includes('pagos-cobranza')) return 'pagos_cobranza';
+    if (userRole === 'PROPIETARIO_APORTANTE') return 'aportantes';
+    return 'resumen';
+  });
   const [desarrollosList, setDesarrollosList] = useState([]);
   const [selectedDesarrolloId, setSelectedDesarrolloId] = useState(
     () => localStorage.getItem('active_desarrollo_id') || ''
   );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [activeTab]);
   
   const [lotes, setLotes] = useState([]);
   const [proyectos, setProyectos] = useState([]);
@@ -556,23 +578,71 @@ export default function Admin() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 flex font-['Plus_Jakarta_Sans']">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex font-['Inter'] overflow-x-hidden">
+      {/* Mobile Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 bg-slate-900/50 z-20 md:hidden"
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-stone-200 text-stone-800 flex flex-col fixed h-full z-20 shadow-sm">
-        <div className="p-6 border-b border-stone-100 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#b91c1c] to-red-600 shadow-lg flex items-center justify-center">
-            <span className="text-white font-['Outfit'] font-bold text-xl">1K6</span>
+      <aside className={`w-64 bg-[#0F172A] text-slate-200 flex flex-col fixed h-full z-30 shadow-xl transform transition-transform duration-200 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+        {/* COMMAND SWITCHER FIJO EN ESQUINA SUPERIOR IZQUIERDA */}
+        <div className="p-4 border-b border-slate-800 space-y-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center shadow-sm shrink-0">
+              <Building2 className="w-5 h-5 text-[#0F172A]" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="font-['Plus_Jakarta_Sans'] font-bold text-sm text-white truncate">
+                Invertickets SAPI
+              </h2>
+              <p className="text-[11px] text-amber-400 font-semibold uppercase tracking-wider">
+                {userRole}
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="font-bold text-sm leading-tight">Admin Panel</h2>
-            <p className="text-stone-500 text-xs">Gestión Inmobiliaria</p>
+
+          <div className="bg-slate-800/80 rounded-xl p-2.5 border border-slate-700/80 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Command Switcher
+              </span>
+              {activeDesarrollo && (
+                <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase">
+                  {activeDesarrollo.tipo_esquema}
+                </span>
+              )}
+            </div>
+            <select
+              value={selectedDesarrolloId}
+              onChange={(e) => setSelectedDesarrolloId(e.target.value)}
+              className="w-full px-2.5 py-1.5 rounded-lg bg-[#0F172A] border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-amber-500"
+            >
+              <option value="">Todos los Desarrollos</option>
+              {desarrollosList.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.nombre} ({d.estatus})
+                </option>
+              ))}
+            </select>
           </div>
         </div>
         
-        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+        <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto pb-20">
+          <button
+            onClick={() => setActiveTab('resumen')}
+            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === 'resumen' ? 'bg-amber-500 text-[#0F172A] shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`}
+          >
+            <LayoutDashboard className="w-4 h-4" />
+            Resumen
+          </button>
+
           <button 
             onClick={() => setActiveTab('proyectos')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${activeTab === 'proyectos' ? 'bg-[#b91c1c] text-white shadow-lg shadow-red-900/20' : 'text-stone-500 hover:bg-stone-50 hover:text-stone-900'}`}
+            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === 'proyectos' ? 'bg-amber-500 text-[#0F172A] shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`}
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
             Proyectos
@@ -663,6 +733,12 @@ export default function Admin() {
               Aportantes / Portal
             </button>
             <button
+              onClick={() => setActiveTab('pagos_cobranza')}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === 'pagos_cobranza' ? 'bg-[#b91c1c] text-white shadow-lg shadow-red-900/20' : 'text-stone-500 hover:bg-stone-50 hover:text-stone-900'}`}
+            >
+              Pagos y Cobranza
+            </button>
+            <button
               onClick={() => setActiveTab('recursos')}
               className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === 'recursos' ? 'bg-[#b91c1c] text-white shadow-lg shadow-red-900/20' : 'text-stone-500 hover:bg-stone-50 hover:text-stone-900'}`}
             >
@@ -736,16 +812,30 @@ export default function Admin() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 ml-64 p-10 bg-stone-50 overflow-y-auto">
+      <main className="flex-1 ml-0 md:ml-64 p-4 sm:p-6 md:p-8 pb-24 md:pb-10 bg-[#F8FAFC] overflow-y-auto min-w-0">
         <div className="max-w-6xl mx-auto">
+          {/* Mobile Header Toggle */}
+          <div className="md:hidden mb-4 flex items-center justify-between bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-bold min-h-[44px]"
+            >
+              <Menu className="w-4 h-4" /> Menú
+            </button>
+            <span className="font-['Plus_Jakarta_Sans'] font-bold text-sm text-[#0F172A]">
+              {activeDesarrollo?.nombre || 'Invertickets SAPI'}
+            </span>
+          </div>
+
           {/* SELECTOR GLOBAL PERSISTENTE DE DESARROLLO ACTIVO */}
-          <div className="mb-6 bg-white rounded-2xl border border-stone-200 px-5 py-3.5 shadow-xs flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+          <div className="mb-6 bg-white rounded-2xl border border-stone-200 px-4 sm:px-5 py-3.5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
               <span className="text-xs font-bold uppercase tracking-wider text-stone-400">Desarrollo Activo:</span>
               <select
                 value={selectedDesarrolloId}
                 onChange={(e) => setSelectedDesarrolloId(e.target.value)}
-                className="px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-sm font-bold text-stone-900 focus:outline-none focus:border-[#b91c1c]"
+                className="w-full sm:w-auto px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-sm font-bold text-stone-900 focus:outline-none focus:border-[#b91c1c] min-h-[44px]"
               >
                 <option value="">Todos los Desarrollos</option>
                 {desarrollosList.map((d) => (
@@ -1339,7 +1429,15 @@ export default function Admin() {
             </div>
           )}
 
-          {activeTab === 'jerarquias' && <JerarquiasRedPanel userRole={userRole} />}
+          {activeTab === 'resumen' && (
+            <ResumenEjecutivoPanel
+              activeDesarrollo={activeDesarrollo}
+              lotes={lotes}
+              userRole={userRole}
+              currentUser={currentUser}
+            />
+          )}
+          {activeTab === 'jerarquias' && <JerarquiasRedPanel userRole={userRole} currentUser={currentUser} />}
           {activeTab === 'comisiones_motor' && (
             <ComisionesMotorPanel
               activeDesarrollo={activeDesarrollo}
@@ -1349,6 +1447,9 @@ export default function Admin() {
           )}
           {activeTab === 'aportantes' && (
             <AportantesPanel activeDesarrollo={activeDesarrollo} userRole={userRole} />
+          )}
+          {activeTab === 'pagos_cobranza' && (
+            <PagosCobranzaPanel activeDesarrollo={activeDesarrollo} userRole={userRole} />
           )}
           {activeTab === 'recursos' && (
             <RecursosPanel activeDesarrollo={activeDesarrollo} userRole={userRole} />
@@ -2170,6 +2271,50 @@ export default function Admin() {
           </div>
         </div>
       )}
+
+      {/* MOBILE BOTTOM TAB BAR (ASESORES EN CAMPO) */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <button
+          type="button"
+          onClick={() => setActiveTab('resumen')}
+          className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold ${activeTab === 'resumen' ? 'text-amber-600' : 'text-slate-500'}`}
+        >
+          <LayoutDashboard className="w-5 h-5" />
+          Inicio
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('lotes')}
+          className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold ${activeTab === 'lotes' ? 'text-amber-600' : 'text-slate-500'}`}
+        >
+          <Map className="w-5 h-5" />
+          Plano
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowOperacionModal(true)}
+          className="w-12 h-12 -mt-5 rounded-full bg-amber-500 text-[#0F172A] shadow-lg flex items-center justify-center border-4 border-white"
+          title="Nuevo Apartado / Venta"
+        >
+          <Plus className="w-6 h-6" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('compradores')}
+          className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold ${activeTab === 'compradores' ? 'text-amber-600' : 'text-slate-500'}`}
+        >
+          <Users className="w-5 h-5" />
+          Clientes
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('jerarquias')}
+          className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold ${activeTab === 'jerarquias' ? 'text-amber-600' : 'text-slate-500'}`}
+        >
+          <Network className="w-5 h-5" />
+          Comisiones
+        </button>
+      </nav>
 
     </div>
   );

@@ -131,12 +131,12 @@ router.get('/mi-portal', async (req, res) => {
       );
       const inv = invRows[0];
 
-      // Flujo efectivamente cobrado de operaciones vinculadas a lotes del desarrollo
+      // Flujo efectivamente cobrado: suma de pagos_movimientos + operaciones previas
       const { rows: cobroRows } = await db.query(
-        `SELECT COALESCE(SUM(o.monto), 0)::numeric AS flujo_cobrado
-         FROM operaciones o
-         JOIN lotes l ON l.id = o.lote_id
-         WHERE l.desarrollo_id = $1`,
+        `SELECT (
+          COALESCE((SELECT SUM(pm.monto_abonado) FROM pagos_movimientos pm WHERE pm.desarrollo_id = $1 AND pm.anulado = FALSE), 0) +
+          COALESCE((SELECT SUM(o.monto) FROM operaciones o JOIN lotes l ON l.id = o.lote_id WHERE l.desarrollo_id = $1), 0)
+        )::numeric AS flujo_cobrado`,
         [ac.desarrollo_id]
       );
       const flujoCobrado = Number(cobroRows[0]?.flujo_cobrado || 0);

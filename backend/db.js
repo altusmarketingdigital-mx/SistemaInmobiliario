@@ -7,13 +7,13 @@ const isNeon = connectionString.includes('neon.tech');
 
 if (isNeon) {
   const sql = neon(connectionString);
+  const query = async (text, params) => {
+    const result = await sql.query(text, params || []);
+    return { rows: result };
+  };
   module.exports = {
-    query: async (text, params) => {
-      // Usar la función query() del driver HTTP y envolver el resultado en { rows }
-      // para mantener compatibilidad con el resto del backend.
-      const result = await sql.query(text, params || []);
-      return { rows: result };
-    },
+    query,
+    withTransaction: async (fn) => fn({ query }),
   };
 } else {
   const pool = new Pool({
@@ -22,5 +22,19 @@ if (isNeon) {
   });
   module.exports = {
     query: (text, params) => pool.query(text, params || []),
+    withTransaction: async (fn) => {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const res = await fn(client);
+        await client.query('COMMIT');
+        return res;
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
+    },
   };
 }

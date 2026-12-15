@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import ProjectList from './components/ProjectList';
+import { Settings, MessageCircle } from 'lucide-react';
 import PublicMap from './components/PublicMap';
 import DesarrolloDetalle from './components/DesarrolloDetalle';
 import Admin from './components/Admin';
@@ -21,40 +22,36 @@ function App() {
   }, [location.search, location.hash]);
 
   return (
-    <div className="min-h-screen bg-white font-['Plus_Jakarta_Sans'] text-stone-900 selection:bg-[#b91c1c] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#F8FAFC] font-['Inter'] text-[#0F172A] selection:bg-amber-500/20 selection:text-[#0F172A] flex flex-col">
       {/* Ocultar Navbar genérico en las rutas de Admin/Login que tienen su propio layout */}
       {!isAdminRoute && (
-        <nav className="fixed w-full z-50 transition-all duration-300 bg-white/85 backdrop-blur-xl border-b border-stone-200/70 shadow-[0_2px_20px_rgba(0,0,0,0.03)]">
-          <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-3 group transition-transform hover:scale-[1.02]">
-              <div className="relative flex flex-col items-center">
-                {/* Techo rojo del logo */}
-                <svg viewBox="0 0 100 40" className="w-14 h-4 text-[#b91c1c] fill-current relative z-10 translate-y-1">
-                  <path d="M10 40 L50 5 L90 40 L75 40 L50 18 L25 40 Z" />
-                </svg>
-                {/* 1K6 */}
-                <span className="text-3xl font-black text-stone-900 leading-none tracking-tighter">1K6</span>
+        <nav className="fixed w-full z-50 transition-all duration-300 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-xs">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+            <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-3 group">
+              <div className="w-10 h-10 rounded-xl bg-[#0F172A] flex items-center justify-center shadow-sm group-hover:bg-[#1E293B] transition-colors">
+                <span className="font-['Plus_Jakarta_Sans'] font-extrabold text-amber-400 text-sm tracking-tight">1K6</span>
               </div>
-              <div className="flex flex-col justify-center translate-y-0.5">
-                <span className="text-[#b91c1c] font-bold text-[0.65rem] leading-none tracking-[0.18em]">CONSTRUCTORA</span>
-                <span className="text-stone-500 font-semibold text-[0.62rem] leading-none tracking-[0.18em] mt-1">E INMOBILIARIA</span>
+              <div className="flex flex-col justify-center">
+                <span className="font-['Plus_Jakarta_Sans'] text-[#0F172A] font-bold text-sm leading-none tracking-tight">
+                  INVERTICKETS <span className="text-amber-600">SAPI</span>
+                </span>
+                <span className="text-slate-500 font-medium text-[10px] leading-none tracking-[0.16em] mt-1 uppercase">
+                  1K6 Constructora &amp; Real Estate
+                </span>
               </div>
             </Link>
             
-            <div className="flex items-center gap-4 md:gap-8">
-              <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className={`hidden sm:inline-block font-semibold text-sm transition-colors ${location.pathname === '/' ? 'text-[#b91c1c]' : 'text-stone-500 hover:text-stone-900'}`}>
+            <div className="flex items-center gap-3 md:gap-6">
+              <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className={`hidden sm:inline-block font-semibold text-sm transition-colors ${location.pathname === '/' ? 'text-[#0F172A]' : 'text-slate-500 hover:text-[#0F172A]'}`}>
                 Desarrollos
               </Link>
               <Link
                 to="/admin"
                 aria-label="Administración"
-                title="Administración"
-                className={`p-2 rounded-full border border-stone-200/80 hover:border-stone-300 hover:bg-stone-100/80 transition-all ${location.pathname === '/admin' ? 'text-[#b91c1c] bg-red-50/50 border-red-200' : 'text-stone-500 hover:text-stone-900'}`}
+                title="Panel Administrativo"
+                className={`p-2.5 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all ${location.pathname.startsWith('/admin') ? 'text-amber-600 bg-amber-50 border-amber-200' : 'text-slate-600 hover:text-[#0F172A]'}`}
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
+                <Settings className="w-4 h-4" />
               </Link>
               <button 
                 onClick={() => {
@@ -67,7 +64,7 @@ function App() {
                     document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' });
                   }
                 }}
-                className="px-5 py-2.5 rounded-full bg-stone-900 text-white font-semibold text-xs md:text-sm hover:bg-[#b91c1c] transition-all shadow-sm active:scale-95">
+                className="px-5 py-2.5 rounded-xl bg-[#0F172A] text-white font-semibold text-xs md:text-sm hover:bg-amber-600 transition-all shadow-sm active:scale-95">
                 Contacto
               </button>
             </div>

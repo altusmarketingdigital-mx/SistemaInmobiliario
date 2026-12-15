@@ -117,28 +117,28 @@ export default function AportantesPanel({ activeDesarrollo, userRole }) {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="p-4 rounded-xl bg-stone-50 border border-stone-200">
-                    <span className="text-[11px] font-bold text-stone-400 uppercase block">Inventario</span>
-                    <span className="text-lg font-black text-stone-900">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 tabular-nums">
+                  <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200">
+                    <span className="text-[11px] font-bold text-slate-400 uppercase block">Inventario</span>
+                    <span className="text-lg font-bold text-[#0F172A]">
                       {resumen.vendidos + resumen.apartados} / {resumen.total_lotes} lotes
                     </span>
                   </div>
-                  <div className="p-4 rounded-xl bg-stone-50 border border-stone-200">
-                    <span className="text-[11px] font-bold text-stone-400 uppercase block">Monto Devengado</span>
-                    <span className="text-lg font-black text-stone-900">
+                  <div className="p-4 rounded-xl bg-[#0F172A] text-white border border-slate-800">
+                    <span className="text-[11px] font-bold text-amber-400 uppercase block">Participación a Recibir</span>
+                    <span className="text-lg font-bold text-white">
                       ${Number(resumen.monto_devengado).toLocaleString('es-MX')}
                     </span>
                   </div>
-                  <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-                    <span className="text-[11px] font-bold text-emerald-700 uppercase block">Liquidado</span>
-                    <span className="text-lg font-black text-emerald-800">
+                  <div className="p-4 rounded-xl bg-[#ECFDF5] border border-emerald-200">
+                    <span className="text-[11px] font-bold text-[#059669] uppercase block">Liquidado</span>
+                    <span className="text-lg font-bold text-[#059669]">
                       ${Number(resumen.monto_liquidado).toLocaleString('es-MX')}
                     </span>
                   </div>
-                  <div className="p-4 rounded-xl bg-red-50 border border-red-200">
-                    <span className="text-[11px] font-bold text-[#b91c1c] uppercase block">Saldo Pendiente</span>
-                    <span className="text-lg font-black text-[#b91c1c]">
+                  <div className="p-4 rounded-xl bg-[#FFFBEB] border border-amber-200">
+                    <span className="text-[11px] font-bold text-[#D97706] uppercase block">Saldo Pendiente</span>
+                    <span className="text-lg font-bold text-[#D97706]">
                       ${Number(resumen.saldo_pendiente).toLocaleString('es-MX')}
                     </span>
                   </div>
