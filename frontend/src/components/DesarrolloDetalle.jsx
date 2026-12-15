@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, MapPin, Layers, Compass, ZoomIn, ZoomOut, RotateCcw, MessageCircle, X, Calculator } from 'lucide-react';
 import api from '../api';
 import { resolveReferralAdvisor, buildWhatsAppUrl } from '../utils/referral';
+import CorporateFooter from './CorporateFooter';
 
 export default function DesarrolloDetalle() {
   const { slug } = useParams();
@@ -657,6 +658,8 @@ export default function DesarrolloDetalle() {
           </div>
         </div>
       )}
+
+      <CorporateFooter advisor={advisor} />
     </div>
   );
 }

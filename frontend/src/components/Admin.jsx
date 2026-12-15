@@ -19,6 +19,7 @@ import ComisionesMotorPanel from './admin/ComisionesMotorPanel';
 import AportantesPanel from './admin/AportantesPanel';
 import RecursosPanel from './admin/RecursosPanel';
 import PagosCobranzaPanel from './admin/PagosCobranzaPanel';
+import AppFooter from './AppFooter';
 
 export default function Admin() {
   const location = useLocation();
@@ -1487,6 +1488,9 @@ export default function Admin() {
             </div>
           )}
 
+        </div>
+        <div className="mt-10 pb-20 md:pb-0">
+          <AppFooter />
         </div>
       </main>
 

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import api from '../api';
 import { resolveReferralAdvisor, buildWhatsAppUrl, getStoredReferralCode } from '../utils/referral';
+import CorporateFooter from './CorporateFooter';
 
 export default function ProjectList() {
   const [desarrollos, setDesarrollos] = useState([]);
@@ -433,15 +434,14 @@ export default function ProjectList() {
         </div>
       </section>
 
-      <footer className="bg-[#0F172A] text-slate-400 py-8 border-t border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs md:pr-24">
-          <p>&copy; {new Date().getFullYear()} Invertickets SAPI · 1K6 Constructora e Inmobiliaria.</p>
-          <div className="flex items-center gap-6">
-            <Link to="/proyecto/1" className="hover:text-amber-400 transition-colors">Demo Barra de Navidad</Link>
-            <Link to="/login" className="font-semibold text-white hover:text-amber-400 transition-colors">Acceso Administrativo</Link>
-          </div>
-        </div>
-      </footer>
+      <CorporateFooter
+        desarrollos={desarrollos}
+        advisor={advisor}
+        onSelectLeadTab={(tab) => {
+          setLeadTab(tab);
+          setLeadSent('');
+        }}
+      />
     </div>
   );
 }
