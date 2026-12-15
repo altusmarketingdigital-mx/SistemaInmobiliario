@@ -72,27 +72,30 @@ export default function PublicMap() {
     const svgEl = svgContainerRef.current.querySelector('svg');
     if (!svgEl) return;
 
+    const prevPulse = svgEl.querySelector('#__selected_pulse');
+    if (prevPulse) prevPulse.remove();
+
     const statusMap = new Map(dbLotes.map((l) => [String(l.codigo).trim(), l.estado]));
     const selectedCode = selectedLote ? String(selectedLote.codigo).trim() : null;
+    let selectedEl = null;
 
     svgEl.querySelectorAll('[id]').forEach((el) => {
       const code = String(el.id).trim();
       const estado = statusMap.get(code);
       if (!estado) return;
 
-      if (selectedCode && code === selectedCode) {
-        el.setAttribute('fill', 'rgba(185, 28, 28, 0.72)');
-        el.setAttribute('stroke', '#7f1d1d');
-        el.setAttribute('stroke-width', '1.8');
-        if (el.tagName.toLowerCase() === 'circle') {
-          el.setAttribute('r', '7');
-        }
-        return;
-      }
-
       if (el.tagName.toLowerCase() === 'circle') {
         el.setAttribute('r', '4.5');
       }
+
+      if (selectedCode && code === selectedCode) {
+        el.setAttribute('fill', 'rgba(220, 38, 38, 0.85)');
+        el.setAttribute('stroke', '#991b1b');
+        el.setAttribute('stroke-width', '0.9');
+        selectedEl = el;
+        return;
+      }
+
       el.setAttribute('stroke-width', '0.6');
 
       if (estado === 'Disponible') {
@@ -106,6 +109,10 @@ export default function PublicMap() {
         el.setAttribute('stroke', '#e11d48');
       }
     });
+
+    if (selectedEl && selectedEl.parentNode) {
+      selectedEl.parentNode.appendChild(selectedEl);
+    }
   }, [dbLotes, plano, selectedLote]);
 
   if (loading) {

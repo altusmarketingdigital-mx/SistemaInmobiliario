@@ -12,6 +12,7 @@ router.get('/', async (req, res) => {
       query += ' WHERE plano_id = $1';
       params.push(plano_id);
     }
+    query += " ORDER BY NULLIF(regexp_replace(codigo, '\\D', '', 'g'), '')::int NULLS LAST, id ASC";
     const { rows } = await db.query(query, params);
     res.json(rows);
   } catch (error) {

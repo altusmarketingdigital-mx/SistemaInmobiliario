@@ -251,11 +251,14 @@ export default function Admin() {
   };
 
   const handleEstadoChange = async (id, nuevoEstado) => {
+    setLotes((prev) => prev.map((l) => (l.id === id ? { ...l, estado: nuevoEstado } : l)));
     try {
       await api.put(`/admin/lotes/${id}/estado`, { estado: nuevoEstado });
       fetchLotes();
     } catch (error) {
-      console.error("Error updating estado", error);
+      handleAuthError(error);
+      alert(error.response?.data?.error || 'No se pudo actualizar el estado del lote.');
+      fetchLotes();
     }
   };
 
