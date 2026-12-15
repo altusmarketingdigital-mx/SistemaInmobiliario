@@ -94,12 +94,13 @@ export default function DesarrolloDetalle() {
       const lote = mapByCode.get(code);
       if (!lote) return;
 
+      const isCircle = el.tagName?.toLowerCase() === 'circle';
       const isSelected = selectedCode && code === selectedCode;
-      el.setAttribute('stroke-width', isSelected ? '2' : '0.8');
+      el.setAttribute('stroke-width', isSelected ? (isCircle ? '0.9' : '2') : (isCircle ? '0.6' : '0.8'));
 
       if (isSelected) {
-        el.setAttribute('fill', 'rgba(217, 119, 6, 0.85)');
-        el.setAttribute('stroke', '#0F172A');
+        el.setAttribute('fill', isCircle ? 'rgba(220, 38, 38, 0.78)' : 'rgba(217, 119, 6, 0.85)');
+        el.setAttribute('stroke', isCircle ? '#dc2626' : '#0F172A');
         return;
       }
 
