@@ -107,11 +107,13 @@ const comisionesMotorRoutes = require('./routes/comisionesMotor');
 const aportantesRoutes = require('./routes/aportantes');
 const recursosRoutes = require('./routes/recursos');
 const pagosCobranzaRoutes = require('./routes/pagosCobranza');
+const pagosBbvaRoutes = require('./routes/pagosBbva');
 
 // Uso de rutas (Protegidas por authMiddleware excepto publicProyectos y desarrollos públicos)
 app.use('/api/auth', authRoutes);
 app.use('/api/proyectos', publicProyectosRoutes); // Rutas públicas para el frontend sin login
 app.use('/api/desarrollos', desarrollosRoutes); // Web corporativa multi-desarrollo + leads (?ref)
+app.use('/api/pagos-bbva', pagosBbvaRoutes); // Pasarela BBVA / Openpay (Sandbox & Producción + Webhook)
 
 app.use('/api/admin/proyectos', authMiddleware, proyectosRoutes);
 app.use('/api/admin/lotes', authMiddleware, lotesRoutes);

@@ -15,12 +15,12 @@ router.get('/', async (req, res) => {
 
 // Crear banco
 router.post('/', async (req, res) => {
-  const { nombre, cuenta, clabe, saldo } = req.body;
+  const { nombre, cuenta, clabe, convenio, saldo } = req.body;
   if (!nombre) return res.status(400).json({ error: 'Nombre es requerido' });
   try {
     const { rows } = await db.query(
-      'INSERT INTO bancos (nombre, cuenta, clabe, saldo) VALUES ($1, $2, $3, $4) RETURNING *',
-      [nombre, cuenta, clabe, saldo || 0]
+      'INSERT INTO bancos (nombre, cuenta, clabe, convenio, saldo) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [nombre, cuenta, clabe, convenio || null, saldo || 0]
     );
     res.status(201).json(rows[0]);
   } catch (error) {

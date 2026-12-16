@@ -92,7 +92,7 @@ export default function Admin() {
   const [nuevoInversionista, setNuevoInversionista] = useState({ nombre: '', telefono: '', email: '', total_invertido: 0 });
   
   const [showBancoModal, setShowBancoModal] = useState(false);
-  const [nuevoBanco, setNuevoBanco] = useState({ nombre: '', cuenta: '', clabe: '', saldo: 0 });
+  const [nuevoBanco, setNuevoBanco] = useState({ nombre: '', cuenta: '', clabe: '', convenio: '', saldo: 0 });
 
   const [showTransaccionModal, setShowTransaccionModal] = useState(false);
   const [nuevaTransaccion, setNuevaTransaccion] = useState({ tipo: 'Ingreso', monto: '', concepto: '', banco_id: '', fecha: '' });
@@ -483,7 +483,7 @@ export default function Admin() {
     try {
       await api.post('/admin/bancos', nuevoBanco);
       setShowBancoModal(false);
-      setNuevoBanco({ nombre: '', cuenta: '', clabe: '', saldo: 0 });
+      setNuevoBanco({ nombre: '', cuenta: '', clabe: '', convenio: '', saldo: 0 });
       fetchBancos();
     } catch (error) {
       console.error(error);
@@ -1133,40 +1133,78 @@ export default function Admin() {
           )}
 
           {activeTab === 'agentes' && (
-            <div className="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
-              <table className="w-full text-left">
-                <thead className="bg-stone-50 border-b border-stone-200 text-stone-600">
-                  <tr>
-                    <th className="p-5 font-semibold text-sm">Nombre</th>
-                    <th className="p-5 font-semibold text-sm">Jerarquía</th>
-                    <th className="p-5 font-semibold text-sm">% Comisión</th>
-                    <th className="p-5 font-semibold text-sm">Jefe Directo</th>
-                    <th className="p-5 font-semibold text-sm">Contacto</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-100">
-                  {agentes.length === 0 ? (
-                    <tr><td colSpan="5" className="p-8 text-center text-stone-500">No hay agentes registrados.</td></tr>
-                  ) : (
-                    agentes.map(a => (
-                      <tr key={a.id} className="hover:bg-stone-50 transition-colors group">
-                        <td className="p-5 font-bold text-stone-900">{a.nombre}</td>
-                        <td className="p-5">
-                          <span className={`px-2 py-1 rounded text-xs font-bold uppercase
-                            ${a.jerarquia === 'Gerente' ? 'bg-purple-100 text-purple-700' : 
-                              a.jerarquia === 'Coordinador' ? 'bg-blue-100 text-blue-700' : 
-                              'bg-stone-100 text-stone-700'}`}>
-                            {a.jerarquia}
-                          </span>
-                        </td>
-                        <td className="p-5 text-emerald-600 font-bold">{a.porcentaje_comision}%</td>
-                        <td className="p-5 text-stone-500 text-sm">{a.jefe_nombre || '-'}</td>
-                        <td className="p-5 text-stone-600 text-sm">{a.telefono} <br/> {a.email}</td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+            <div className="space-y-5">
+              {/* LIGA DE REGISTRO DE AGENTES NUEVOS (ADMINISTRADOR) */}
+              <div className="bg-[#0F172A] text-white rounded-2xl p-5 border border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400 block">
+                    Alta de Nuevos Asesores
+                  </span>
+                  <h3 className="text-base font-bold">Liga de Registro para Agentes Nuevos</h3>
+                  <p className="text-xs text-slate-300">
+                    Comparte este enlace para que nuevos agentes se registren y accedan directamente a su Backoffice.
+                  </p>
+                  <code className="inline-block mt-1 px-3 py-1.5 rounded-lg bg-white/10 text-amber-300 text-xs font-mono break-all">
+                    {`${window.location.origin}/#/registro-agente`}
+                  </code>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(`${window.location.origin}/#/registro-agente`);
+                      alert('Liga de registro de agentes copiada al portapapeles.');
+                    }}
+                    className="min-h-[40px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0F172A] text-xs font-bold transition-colors"
+                  >
+                    Copiar Liga
+                  </button>
+                  <a
+                    href={`${window.location.origin}/#/registro-agente`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[40px] inline-flex items-center px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors"
+                  >
+                    Abrir Formulario
+                  </a>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+                <table className="w-full text-left">
+                  <thead className="bg-stone-50 border-b border-stone-200 text-stone-600">
+                    <tr>
+                      <th className="p-5 font-semibold text-sm">Nombre</th>
+                      <th className="p-5 font-semibold text-sm">Jerarquía</th>
+                      <th className="p-5 font-semibold text-sm">% Comisión</th>
+                      <th className="p-5 font-semibold text-sm">Jefe Directo</th>
+                      <th className="p-5 font-semibold text-sm">Contacto</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {agentes.length === 0 ? (
+                      <tr><td colSpan="5" className="p-8 text-center text-stone-500">No hay agentes registrados.</td></tr>
+                    ) : (
+                      agentes.map(a => (
+                        <tr key={a.id} className="hover:bg-stone-50 transition-colors group">
+                          <td className="p-5 font-bold text-stone-900">{a.nombre}</td>
+                          <td className="p-5">
+                            <span className={`px-2 py-1 rounded text-xs font-bold uppercase
+                              ${a.jerarquia === 'Gerente' ? 'bg-purple-100 text-purple-700' : 
+                                a.jerarquia === 'Coordinador' ? 'bg-blue-100 text-blue-700' : 
+                                'bg-stone-100 text-stone-700'}`}>
+                              {a.jerarquia}
+                            </span>
+                          </td>
+                          <td className="p-5 text-emerald-600 font-bold">{a.porcentaje_comision}%</td>
+                          <td className="p-5 text-stone-500 text-sm">{a.jefe_nombre || '-'}</td>
+                          <td className="p-5 text-stone-600 text-sm">{a.telefono} <br/> {a.email}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 
@@ -1252,18 +1290,20 @@ export default function Admin() {
                     <th className="p-5 font-semibold text-sm">Banco / Nombre</th>
                     <th className="p-5 font-semibold text-sm">Cuenta</th>
                     <th className="p-5 font-semibold text-sm">CLABE</th>
+                    <th className="p-5 font-semibold text-sm">Convenio Cobranza</th>
                     <th className="p-5 font-semibold text-sm">Saldo Actual</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
                   {bancos.length === 0 ? (
-                    <tr><td colSpan="4" className="p-8 text-center text-stone-500">No hay bancos registrados.</td></tr>
+                    <tr><td colSpan="5" className="p-8 text-center text-stone-500">No hay bancos registrados.</td></tr>
                   ) : (
                     bancos.map(b => (
                       <tr key={b.id} className="hover:bg-stone-50 transition-colors group">
                         <td className="p-5 font-bold text-stone-900">{b.nombre}</td>
                         <td className="p-5 text-stone-600">{b.cuenta || '-'}</td>
                         <td className="p-5 text-stone-600">{b.clabe || '-'}</td>
+                        <td className="p-5 font-mono text-stone-700">{b.convenio || '-'}</td>
                         <td className="p-5 font-bold text-emerald-600">${b.saldo}</td>
                       </tr>
                     ))
@@ -1991,13 +2031,24 @@ export default function Admin() {
                   />
                 </div>
               </div>
-              <div>
-                <label className="block text-sm font-semibold text-stone-700 mb-2">Saldo Inicial ($)</label>
-                <input 
-                  type="number" step="0.01"
-                  value={nuevoBanco.saldo} onChange={e => setNuevoBanco({...nuevoBanco, saldo: e.target.value})}
-                  className="w-full px-4 py-3 rounded-xl border border-stone-200 focus:border-[#b91c1c] outline-none"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-stone-700 mb-2">Convenio de Cobranza (CIE)</label>
+                  <input 
+                    type="text"
+                    placeholder="Ej. 1234567"
+                    value={nuevoBanco.convenio} onChange={e => setNuevoBanco({...nuevoBanco, convenio: e.target.value})}
+                    className="w-full px-4 py-3 rounded-xl border border-stone-200 focus:border-[#b91c1c] outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-stone-700 mb-2">Saldo Inicial ($)</label>
+                  <input 
+                    type="number" step="0.01"
+                    value={nuevoBanco.saldo} onChange={e => setNuevoBanco({...nuevoBanco, saldo: e.target.value})}
+                    className="w-full px-4 py-3 rounded-xl border border-stone-200 focus:border-[#b91c1c] outline-none"
+                  />
+                </div>
               </div>
               <div className="flex justify-end gap-3 pt-4">
                 <button type="button" onClick={() => setShowBancoModal(false)} className="px-5 py-2.5 rounded-xl font-semibold text-stone-500 hover:bg-stone-100">Cancelar</button>

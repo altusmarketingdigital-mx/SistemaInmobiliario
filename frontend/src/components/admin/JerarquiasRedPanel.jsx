@@ -126,25 +126,58 @@ export default function JerarquiasRedPanel({ userRole, currentUser }) {
             </div>
           </div>
 
-          <div className="md:col-span-5 flex flex-col gap-2 bg-white/5 p-4 rounded-xl border border-white/10">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-              Enlace Personalizado Web
-            </span>
-            <code className="text-xs text-amber-300 truncate">
-              {`${window.location.origin}/#/?ref=${myProfile.codigo_referido || '1K6'}`}
-            </code>
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard?.writeText(`${window.location.origin}/#/?ref=${myProfile.codigo_referido || '1K6'}`);
-                setCopiedCode(myProfile.codigo_referido || '1K6');
-                setTimeout(() => setCopiedCode(''), 2000);
-              }}
-              className="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#0F172A] text-xs font-bold"
-            >
-              {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              {copiedCode ? 'Enlace Copiado' : 'Copiar Enlace de Referido'}
-            </button>
+          <div className="md:col-span-5 flex flex-col gap-3">
+            <div className="flex flex-col gap-2 bg-white/5 p-4 rounded-xl border border-white/10">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                Enlace Personalizado Web (Clientes)
+              </span>
+              <code className="text-xs text-amber-300 truncate">
+                {`${window.location.origin}/#/?ref=${myProfile.codigo_referido || '1K6'}`}
+              </code>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(`${window.location.origin}/#/?ref=${myProfile.codigo_referido || '1K6'}`);
+                  setCopiedCode('web');
+                  setTimeout(() => setCopiedCode(''), 2000);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#0F172A] text-xs font-bold"
+              >
+                {copiedCode === 'web' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedCode === 'web' ? 'Enlace Copiado' : 'Copiar Enlace de Referido'}
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-2 bg-emerald-500/10 p-4 rounded-xl border border-emerald-400/30">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                Liga para Registro de Agentes Nuevos (Tu Red)
+              </span>
+              <code className="text-xs text-emerald-200 truncate">
+                {`${window.location.origin}/#/registro-agente?ref=${myProfile.codigo_referido || '1K6'}`}
+              </code>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(`${window.location.origin}/#/registro-agente?ref=${myProfile.codigo_referido || '1K6'}`);
+                    setCopiedCode('agente');
+                    setTimeout(() => setCopiedCode(''), 2000);
+                  }}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#059669] hover:bg-emerald-500 text-white text-xs font-bold"
+                >
+                  {copiedCode === 'agente' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedCode === 'agente' ? 'Liga Copiada' : 'Copiar Liga de Registro'}
+                </button>
+                <a
+                  href={`${window.location.origin}/#/registro-agente?ref=${myProfile.codigo_referido || '1K6'}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold"
+                >
+                  Abrir
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       )}

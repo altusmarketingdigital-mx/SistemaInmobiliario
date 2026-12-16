@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../api';
+import PagoBBVAModal from '../PagoBBVAModal';
 
 export default function PagosCobranzaPanel({ activeDesarrollo, userRole }) {
   const [kpis, setKpis] = useState({
@@ -18,6 +19,7 @@ export default function PagosCobranzaPanel({ activeDesarrollo, userRole }) {
 
   // Modales
   const [pagoModalPlan, setPagoModalPlan] = useState(null);
+  const [bbvaModalContext, setBbvaModalContext] = useState(null);
   const [pagoAmorts, setPagoAmorts] = useState([]);
   const [pagoForm, setPagoForm] = useState({
     amortizacion_id: '',
@@ -304,13 +306,36 @@ export default function PagosCobranzaPanel({ activeDesarrollo, userRole }) {
                   <td className="p-4">
                     <div className="flex flex-wrap gap-1.5">
                       {canWrite && c.estatus_financiero !== 'LIQUIDADO' && (
-                        <button
-                          type="button"
-                          onClick={() => openPagoModal(c)}
-                          className="px-2.5 py-1.5 rounded-lg bg-[#b91c1c] text-white text-xs font-bold hover:bg-red-800"
-                        >
-                          Registrar Pago
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => openPagoModal(c)}
+                            className="px-2.5 py-1.5 rounded-lg bg-[#b91c1c] text-white text-xs font-bold hover:bg-red-800"
+                          >
+                            Registrar Pago
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setBbvaModalContext({
+                                desarrollo_id: c.desarrollo_id,
+                                desarrollo_nombre: c.desarrollo_nombre,
+                                lote_id: c.lote_id,
+                                lote_codigo: c.lote_codigo,
+                                plan_pago_id: c.id,
+                                cliente_id: c.cliente_id,
+                                cliente_nombre: c.cliente_nombre,
+                                cliente_email: c.cliente_email || '',
+                                cliente_telefono: c.cliente_telefono || '',
+                                monto_sugerido: Number(c.saldo_pendiente || 0),
+                                tipo_operacion: 'ABONO',
+                              })
+                            }
+                            className="px-2.5 py-1.5 rounded-lg bg-[#0F172A] text-amber-300 text-xs font-bold hover:bg-[#1E293B]"
+                          >
+                            Cobrar BBVA
+                          </button>
+                        </>
                       )}
                       <button
                         type="button"
@@ -643,6 +668,14 @@ export default function PagosCobranzaPanel({ activeDesarrollo, userRole }) {
           </div>
         </div>
       )}
+      <PagoBBVAModal
+        isOpen={Boolean(bbvaModalContext)}
+        onClose={() => setBbvaModalContext(null)}
+        pagoContext={bbvaModalContext}
+        onSuccess={() => {
+          loadDashboard();
+        }}
+      />
     </div>
   );
 }

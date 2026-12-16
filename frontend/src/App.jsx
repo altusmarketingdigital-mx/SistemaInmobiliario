@@ -6,6 +6,7 @@ import PublicMap from './components/PublicMap';
 import DesarrolloDetalle from './components/DesarrolloDetalle';
 import Admin from './components/Admin';
 import Login from './components/Login';
+import RegistroAgente from './components/RegistroAgente';
 import ProtectedRoute from './components/ProtectedRoute';
 import { resolveReferralAdvisor, buildWhatsAppUrl } from './utils/referral';
 
@@ -14,7 +15,8 @@ function App() {
   const isAdminRoute =
     location.pathname.startsWith('/admin') ||
     location.pathname.startsWith('/app') ||
-    location.pathname === '/login';
+    location.pathname === '/login' ||
+    location.pathname === '/registro-agente';
   const [advisor, setAdvisor] = useState(null);
 
   useEffect(() => {
@@ -78,6 +80,7 @@ function App() {
           <Route path="/desarrollos/:slug" element={<DesarrolloDetalle />} />
           <Route path="/proyecto/:id" element={<PublicMap />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/registro-agente" element={<RegistroAgente />} />
           <Route path="/admin/*" element={
             <ProtectedRoute>
               <Admin />

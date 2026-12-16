@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, MapPin, Layers, Compass, ZoomIn, ZoomOut, RotateCcw, MessageCircle, X, Calculator } from 'lucide-react';
+import { ArrowLeft, MapPin, Layers, Compass, ZoomIn, ZoomOut, RotateCcw, MessageCircle, X, Calculator, CreditCard } from 'lucide-react';
 import api from '../api';
 import { resolveReferralAdvisor, buildWhatsAppUrl } from '../utils/referral';
 import CorporateFooter from './CorporateFooter';
+import PagoBBVAModal from './PagoBBVAModal';
 
 export default function DesarrolloDetalle() {
   const { slug } = useParams();
@@ -20,6 +21,7 @@ export default function DesarrolloDetalle() {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [advisor, setAdvisor] = useState(null);
+  const [showBbvaApartado, setShowBbvaApartado] = useState(false);
 
   const dragStartRef = useRef({ x: 0, y: 0, panX: 0, panY: 0, moved: false });
   const svgContainerRef = useRef(null);
@@ -644,6 +646,16 @@ export default function DesarrolloDetalle() {
               )}
             </div>
 
+            {selectedLote.estado === 'Disponible' && (
+              <button
+                type="button"
+                onClick={() => setShowBbvaApartado(true)}
+                className="flex items-center justify-center gap-2 w-full py-3.5 min-h-[44px] rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-amber-300 font-bold text-sm shadow-sm transition-colors"
+              >
+                <CreditCard className="w-4 h-4" /> Apartar en línea (BBVA)
+              </button>
+            )}
+
             <a
               href={buildWhatsAppUrl(
                 advisor?.whatsapp_numero,
@@ -658,6 +670,30 @@ export default function DesarrolloDetalle() {
           </div>
         </div>
       )}
+
+      <PagoBBVAModal
+        isOpen={showBbvaApartado && Boolean(selectedLote)}
+        onClose={() => setShowBbvaApartado(false)}
+        pagoContext={
+          selectedLote
+            ? {
+                desarrollo_id: desarrollo.id,
+                desarrollo_nombre: desarrollo.nombre,
+                lote_id: selectedLote.id,
+                lote_codigo: selectedLote.codigo,
+                monto_sugerido: Number(selectedLote.apartado_minimo || 5000),
+                tipo_operacion: 'APARTADO',
+              }
+            : null
+        }
+        onSuccess={() => {
+          setData((prev) => ({
+            ...prev,
+            lotes: prev.lotes.map((l) => (l.id === selectedLote?.id ? { ...l, estado: 'Apartado' } : l)),
+          }));
+          setSelectedLote((prev) => (prev ? { ...prev, estado: 'Apartado' } : prev));
+        }}
+      />
 
       <CorporateFooter advisor={advisor} />
     </div>
