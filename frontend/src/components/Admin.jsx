@@ -19,6 +19,8 @@ import ComisionesMotorPanel from './admin/ComisionesMotorPanel';
 import AportantesPanel from './admin/AportantesPanel';
 import RecursosPanel from './admin/RecursosPanel';
 import PagosCobranzaPanel from './admin/PagosCobranzaPanel';
+import PropiedadesPanel from './admin/PropiedadesPanel';
+import HipotecariosPanel from './admin/HipotecariosPanel';
 import AppFooter from './AppFooter';
 
 export default function Admin() {
@@ -33,6 +35,8 @@ export default function Admin() {
   const userRole = (currentUser.rol || 'ADMIN').toUpperCase();
   const [activeTab, setActiveTab] = useState(() => {
     if (location.pathname.includes('pagos-cobranza')) return 'pagos_cobranza';
+    if (location.pathname.includes('propiedades')) return 'propiedades';
+    if (location.pathname.includes('hipotecarios')) return 'hipotecarios';
     if (userRole === 'PROPIETARIO_APORTANTE') return 'aportantes';
     return 'resumen';
   });
@@ -738,6 +742,18 @@ export default function Admin() {
               className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === 'pagos_cobranza' ? 'bg-[#b91c1c] text-white shadow-lg shadow-red-900/20' : 'text-stone-500 hover:bg-stone-50 hover:text-stone-900'}`}
             >
               Pagos y Cobranza
+            </button>
+            <button
+              onClick={() => setActiveTab('propiedades')}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === 'propiedades' ? 'bg-[#b91c1c] text-white shadow-lg shadow-red-900/20' : 'text-stone-500 hover:bg-stone-50 hover:text-stone-900'}`}
+            >
+              Propiedades Venta/Renta
+            </button>
+            <button
+              onClick={() => setActiveTab('hipotecarios')}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === 'hipotecarios' ? 'bg-[#b91c1c] text-white shadow-lg shadow-red-900/20' : 'text-stone-500 hover:bg-stone-50 hover:text-stone-900'}`}
+            >
+              Préstamos Hipotecarios
             </button>
             <button
               onClick={() => setActiveTab('recursos')}
@@ -1492,6 +1508,8 @@ export default function Admin() {
           {activeTab === 'pagos_cobranza' && (
             <PagosCobranzaPanel activeDesarrollo={activeDesarrollo} userRole={userRole} />
           )}
+          {activeTab === 'propiedades' && <PropiedadesPanel userRole={userRole} />}
+          {activeTab === 'hipotecarios' && <HipotecariosPanel userRole={userRole} />}
           {activeTab === 'recursos' && (
             <RecursosPanel activeDesarrollo={activeDesarrollo} userRole={userRole} />
           )}

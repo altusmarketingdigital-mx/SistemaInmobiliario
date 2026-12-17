@@ -14,6 +14,8 @@ import {
 import api from '../api';
 import { resolveReferralAdvisor, buildWhatsAppUrl, getStoredReferralCode } from '../utils/referral';
 import CorporateFooter from './CorporateFooter';
+import PropiedadesPublicas from './PropiedadesPublicas';
+import { SimuladorHipotecarioSection } from './HipotecariosPublico';
 
 export default function ProjectList() {
   const [desarrollos, setDesarrollos] = useState([]);
@@ -21,6 +23,8 @@ export default function ProjectList() {
   const [filtro, setFiltro] = useState('TODOS');
   const [advisor, setAdvisor] = useState(null);
   const [leadTab, setLeadTab] = useState('INVERSIONISTA');
+  const [simValor, setSimValor] = useState(3500000);
+  const [simPropId, setSimPropId] = useState(null);
   const [leadForm, setLeadForm] = useState({ nombre: '', telefono: '', email: '', mensaje: '', desarrollo_id: '' });
   const [leadSent, setLeadSent] = useState('');
 
@@ -308,6 +312,19 @@ export default function ProjectList() {
           </div>
         )}
       </section>
+
+      {/* PROPIEDADES EN VENTA Y RENTA */}
+      <PropiedadesPublicas
+        advisor={advisor}
+        onSimularCredito={(valor, propId) => {
+          setSimValor(valor);
+          setSimPropId(propId);
+          document.getElementById('hipotecarios')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
+
+      {/* SIMULADOR Y PRECALIFICACIÓN HIPOTECARIA */}
+      <SimuladorHipotecarioSection initialValor={simValor} initialPropiedadId={simPropId} advisor={advisor} />
 
       {/* SECCIÓN CRM & CONVERSIÓN DIRECTA */}
       <section className="bg-white py-16 lg:py-20 border-t border-slate-200" id="contacto">

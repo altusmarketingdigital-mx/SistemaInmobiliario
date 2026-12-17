@@ -4,6 +4,7 @@ import ProjectList from './components/ProjectList';
 import { Settings, MessageCircle } from 'lucide-react';
 import PublicMap from './components/PublicMap';
 import DesarrolloDetalle from './components/DesarrolloDetalle';
+import HipotecariosPublico from './components/HipotecariosPublico';
 import Admin from './components/Admin';
 import Login from './components/Login';
 import RegistroAgente from './components/RegistroAgente';
@@ -47,6 +48,26 @@ function App() {
               <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className={`hidden sm:inline-block font-semibold text-sm transition-colors ${location.pathname === '/' ? 'text-[#0F172A]' : 'text-slate-500 hover:text-[#0F172A]'}`}>
                 Desarrollos
               </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  if (location.pathname !== '/') {
+                    window.location.href = '/#/';
+                    setTimeout(() => document.getElementById('propiedades')?.scrollIntoView({ behavior: 'smooth' }), 400);
+                  } else {
+                    document.getElementById('propiedades')?.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+                className="hidden md:inline-block font-semibold text-sm text-slate-500 hover:text-[#0F172A] transition-colors"
+              >
+                Propiedades
+              </button>
+              <Link
+                to="/hipotecarios"
+                className={`hidden md:inline-block font-semibold text-sm transition-colors ${location.pathname === '/hipotecarios' ? 'text-[#0F172A]' : 'text-slate-500 hover:text-[#0F172A]'}`}
+              >
+                Créditos Hipotecarios
+              </Link>
               <Link
                 to="/admin"
                 aria-label="Administración"
@@ -78,6 +99,7 @@ function App() {
         <Routes>
           <Route path="/" element={<ProjectList />} />
           <Route path="/desarrollos/:slug" element={<DesarrolloDetalle />} />
+          <Route path="/hipotecarios" element={<HipotecariosPublico />} />
           <Route path="/proyecto/:id" element={<PublicMap />} />
           <Route path="/login" element={<Login />} />
           <Route path="/registro-agente" element={<RegistroAgente />} />

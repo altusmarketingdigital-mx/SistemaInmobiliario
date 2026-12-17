@@ -108,12 +108,16 @@ const aportantesRoutes = require('./routes/aportantes');
 const recursosRoutes = require('./routes/recursos');
 const pagosCobranzaRoutes = require('./routes/pagosCobranza');
 const pagosBbvaRoutes = require('./routes/pagosBbva');
+const propiedadesRoutes = require('./routes/propiedades');
+const hipotecariosRoutes = require('./routes/hipotecarios');
 
 // Uso de rutas (Protegidas por authMiddleware excepto publicProyectos y desarrollos públicos)
 app.use('/api/auth', authRoutes);
 app.use('/api/proyectos', publicProyectosRoutes); // Rutas públicas para el frontend sin login
 app.use('/api/desarrollos', desarrollosRoutes); // Web corporativa multi-desarrollo + leads (?ref)
 app.use('/api/pagos-bbva', pagosBbvaRoutes); // Pasarela BBVA / Openpay (Sandbox & Producción + Webhook)
+app.use('/api/propiedades', propiedadesRoutes.publicRouter); // Catálogo público Venta/Renta
+app.use('/api/hipotecarios', hipotecariosRoutes.publicRouter); // Simulador + solicitudes públicas
 
 app.use('/api/admin/proyectos', authMiddleware, proyectosRoutes);
 app.use('/api/admin/lotes', authMiddleware, lotesRoutes);
@@ -135,6 +139,8 @@ app.use('/api/admin/comisiones-motor', authMiddleware, comisionesMotorRoutes);
 app.use('/api/admin/aportantes', authMiddleware, aportantesRoutes);
 app.use('/api/admin/recursos', authMiddleware, recursosRoutes);
 app.use('/api/admin/pagos-cobranza', authMiddleware, pagosCobranzaRoutes);
+app.use('/api/admin/propiedades', authMiddleware, propiedadesRoutes.adminRouter);
+app.use('/api/admin/hipotecarios', authMiddleware, hipotecariosRoutes.adminRouter);
 
 const PORT = process.env.PORT || 5000;
 if (process.env.NODE_ENV !== 'production' && require.main === module) {
