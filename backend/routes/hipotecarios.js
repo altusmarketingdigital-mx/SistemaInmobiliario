@@ -44,6 +44,8 @@ publicRouter.post('/solicitudes', async (req, res) => {
     ingreso_mensual_comprobable,
     tasa_estimada_anual,
     codigo_referido,
+    inversionista_id,
+    inversionista_nombre,
   } = req.body;
 
   try {
@@ -74,8 +76,9 @@ publicRouter.post('/solicitudes', async (req, res) => {
       `INSERT INTO solicitudes_credito_hipotecario (
         folio_credito, propiedad_id, desarrollo_id, nombre_solicitante, telefono_whatsapp, correo,
         tipo_credito, valor_propiedad, enganche_disponible, monto_solicitado, plazo_anos,
-        ingreso_mensual_comprobable, tasa_estimada_anual, mensualidad_estimada, estatus_tramite, asesor_asignado_id
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'NUEVA_SOLICITUD',$15)
+        ingreso_mensual_comprobable, tasa_estimada_anual, mensualidad_estimada, estatus_tramite,
+        asesor_asignado_id, inversionista_id, inversionista_nombre
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'NUEVA_SOLICITUD',$15,$16,$17)
       RETURNING *`,
       [
         folio,
@@ -93,6 +96,8 @@ publicRouter.post('/solicitudes', async (req, res) => {
         tasa,
         mensualidad,
         asesorAsignado?.id || null,
+        inversionista_id ? Number(inversionista_id) : null,
+        inversionista_nombre || null,
       ]
     );
 
@@ -124,11 +129,14 @@ adminRouter.get('/', async (req, res) => {
       `SELECT s.*,
         p.titulo AS propiedad_titulo, p.folio_propiedad,
         d.nombre AS desarrollo_nombre,
-        u.nombre AS asesor_nombre
+        u.nombre AS asesor_nombre,
+        inv.nombre AS inversionista_registrado_nombre,
+        inv.telefono AS inversionista_telefono
        FROM solicitudes_credito_hipotecario s
        LEFT JOIN propiedades_individuales p ON p.id = s.propiedad_id
        LEFT JOIN desarrollos d ON d.id = s.desarrollo_id
        LEFT JOIN usuarios u ON u.id = s.asesor_asignado_id
+       LEFT JOIN inversionistas inv ON inv.id = s.inversionista_id
        ${where}
        ORDER BY s.created_at DESC`,
       params
@@ -141,20 +149,27 @@ adminRouter.get('/', async (req, res) => {
 });
 
 adminRouter.put('/:id', async (req, res) => {
-  const { estatus_tramite, notas_broker, asesor_asignado_id, documentos_expediente } = req.body;
+  const { estatus_tramite, notas_broker, asesor_asignado_id, documentos_expediente, inversionista_id, inversionista_nombre, tipo_credito } = req.body;
   try {
     const { rows } = await db.query(
       `UPDATE solicitudes_credito_hipotecario SET
         estatus_tramite = COALESCE($1, estatus_tramite),
         notas_broker = COALESCE($2, notas_broker),
         asesor_asignado_id = COALESCE($3, asesor_asignado_id),
-        documentos_expediente = COALESCE($4, documentos_expediente)
-       WHERE id = $5 RETURNING *`,
+        documentos_expediente = COALESCE($4, documentos_expediente),
+        inversionista_id = CASE WHEN $5::text = 'CLEAR' THEN NULL ELSE COALESCE($6, inversionista_id) END,
+        inversionista_nombre = COALESCE($7, inversionista_nombre),
+        tipo_credito = COALESCE($8, tipo_credito)
+       WHERE id = $9 RETURNING *`,
       [
         estatus_tramite,
         notas_broker,
         asesor_asignado_id,
         documentos_expediente ? JSON.stringify(documentos_expediente) : null,
+        inversionista_id === '' ? 'CLEAR' : 'KEEP',
+        inversionista_id && inversionista_id !== '' ? Number(inversionista_id) : null,
+        inversionista_nombre,
+        tipo_credito,
         req.params.id,
       ]
     );

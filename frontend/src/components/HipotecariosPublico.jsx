@@ -138,6 +138,7 @@ export function SimuladorHipotecarioSection({ initialValor = 3500000, initialPro
                   className="w-full px-3.5 py-3 rounded-xl bg-[#0F172A] border border-slate-700 text-white text-sm font-semibold"
                 >
                   <option value="BANCARIO">Bancario</option>
+                  <option value="INVERSIONISTA">Inversionista Privado (Persona Física)</option>
                   <option value="INFONAVIT">Infonavit</option>
                   <option value="FOVISSSTE">Fovissste</option>
                   <option value="COFINAVIT">Cofinavit</option>

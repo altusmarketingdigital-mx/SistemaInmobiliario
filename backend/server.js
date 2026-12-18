@@ -110,6 +110,8 @@ const pagosCobranzaRoutes = require('./routes/pagosCobranza');
 const pagosBbvaRoutes = require('./routes/pagosBbva');
 const propiedadesRoutes = require('./routes/propiedades');
 const hipotecariosRoutes = require('./routes/hipotecarios');
+const rentasRoutes = require('./routes/rentas');
+const ventasPropiedadesRoutes = require('./routes/ventasPropiedades');
 
 // Uso de rutas (Protegidas por authMiddleware excepto publicProyectos y desarrollos públicos)
 app.use('/api/auth', authRoutes);
@@ -141,6 +143,8 @@ app.use('/api/admin/recursos', authMiddleware, recursosRoutes);
 app.use('/api/admin/pagos-cobranza', authMiddleware, pagosCobranzaRoutes);
 app.use('/api/admin/propiedades', authMiddleware, propiedadesRoutes.adminRouter);
 app.use('/api/admin/hipotecarios', authMiddleware, hipotecariosRoutes.adminRouter);
+app.use('/api/admin/rentas', authMiddleware, rentasRoutes);
+app.use('/api/admin/ventas-propiedades', authMiddleware, ventasPropiedadesRoutes);
 
 const PORT = process.env.PORT || 5000;
 if (process.env.NODE_ENV !== 'production' && require.main === module) {

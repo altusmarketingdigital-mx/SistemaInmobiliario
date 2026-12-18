@@ -13,6 +13,9 @@ import {
 } from 'lucide-react';
 import api from '../../api';
 import { buildWhatsAppUrl } from '../../utils/referral';
+import RentasTab from './RentasTab';
+import VentasPropiedadesTab from './VentasPropiedadesTab';
+import ExpedienteMediaModal from './ExpedienteMediaModal';
 
 function imprimirMachoteContrato(prop, tipoExcl) {
   const win = window.open('', '_blank', 'width=850,height=900');
@@ -81,6 +84,7 @@ export default function PropiedadesPanel({ userRole, defaultSubTab = 'catalogo' 
   const [showModalNueva, setShowModalNueva] = useState(false);
   const [showContratoModal, setShowContratoModal] = useState(null);
   const [showCerrarModal, setShowCerrarModal] = useState(null);
+  const [showExpedienteProp, setShowExpedienteProp] = useState(null);
 
   const [nuevaProp, setNuevaProp] = useState({
     titulo: '',
@@ -101,6 +105,7 @@ export default function PropiedadesPanel({ userRole, defaultSubTab = 'catalogo' 
     propietario_nombre: '',
     propietario_telefono: '',
     propietario_correo: '',
+    asesor_captador_id: '',
     acepta_credito_hipotecario: true,
     tipo_exclusividad: 'EXCLUSIVA',
     porcentaje_comision_venta: 5,
@@ -234,6 +239,8 @@ export default function PropiedadesPanel({ userRole, defaultSubTab = 'catalogo' 
           {[
             { id: 'catalogo', label: 'Catálogo Venta / Renta', Icon: Building2 },
             { id: 'contratos', label: `Contratos (${contratosPorVencer.length} por vencer)`, Icon: FileSignature },
+            { id: 'ventas', label: 'Ventas (Apartados y Compraventa)', Icon: CheckCircle2 },
+            { id: 'rentas', label: 'Rentas (Contratos y Recibos)', Icon: Building2 },
             { id: 'comisiones', label: 'Vendedores & Comisiones', Icon: Percent },
           ].map(({ id, label, Icon }) => (
             <button
@@ -310,6 +317,11 @@ export default function PropiedadesPanel({ userRole, defaultSubTab = 'catalogo' 
                       <div className="text-xs text-slate-500">
                         {p.tipo_inmueble.replace(/_/g, ' ')} · {p.colonia_municipio_estado}
                       </div>
+                      {p.captador_nombre && (
+                        <div className="text-[11px] font-semibold text-amber-700 mt-0.5">
+                          Promotor: {p.captador_nombre}
+                        </div>
+                      )}
                     </td>
                     <td className="p-4 tabular-nums">
                       <span className="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-[#0F172A] text-[10px] font-bold mb-1">
@@ -377,6 +389,13 @@ export default function PropiedadesPanel({ userRole, defaultSubTab = 'catalogo' 
                     </td>
                     <td className="p-4">
                       <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setShowExpedienteProp(p)}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-amber-600 text-white text-xs font-bold"
+                        >
+                          Media &amp; Docs
+                        </button>
                         <button
                           type="button"
                           onClick={() => {
@@ -486,6 +505,12 @@ export default function PropiedadesPanel({ userRole, defaultSubTab = 'catalogo' 
           })}
         </div>
       )}
+
+      {/* TAB: VENTAS (RECIBOS DE APARTADO Y CONTRATOS DE COMPRAVENTA) */}
+      {subTab === 'ventas' && <VentasPropiedadesTab propiedades={propiedades} userRole={userRole} onRefreshProps={loadAll} />}
+
+      {/* TAB 4: RENTAS (CONTRATOS DE ARRENDAMIENTO Y RECIBOS) */}
+      {subTab === 'rentas' && <RentasTab propiedades={propiedades} onRefreshProps={loadAll} />}
 
       {/* TAB 3: ADMINISTRACIÓN DE VENDEDORES Y COMISIONES BROKERAGE */}
       {subTab === 'comisiones' && (
@@ -712,6 +737,23 @@ export default function PropiedadesPanel({ userRole, defaultSubTab = 'catalogo' 
                 onChange={(e) => setNuevaProp({ ...nuevaProp, galeria_fotos_urls: e.target.value })}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
               />
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Agente Promotor que incorporó el inmueble
+                </label>
+                <select
+                  value={nuevaProp.asesor_captador_id}
+                  onChange={(e) => setNuevaProp({ ...nuevaProp, asesor_captador_id: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold"
+                >
+                  <option value="">-- Usuario actual (Automático) --</option>
+                  {usuarios.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.nombre} ({u.rol})
+                    </option>
+                  ))}
+                </select>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#F8FAFC] p-3 rounded-xl border border-slate-200">
                 <input
                   type="text"
@@ -872,6 +914,11 @@ export default function PropiedadesPanel({ userRole, defaultSubTab = 'catalogo' 
           </div>
         </div>
       )}
+      <ExpedienteMediaModal
+        propiedad={showExpedienteProp}
+        onClose={() => setShowExpedienteProp(null)}
+        onUpdated={loadAll}
+      />
     </div>
   );
 }

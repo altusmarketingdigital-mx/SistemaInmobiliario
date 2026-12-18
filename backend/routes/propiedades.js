@@ -42,7 +42,7 @@ publicRouter.get('/', async (req, res) => {
         p.precio_venta, p.precio_renta_mensual, p.cuota_mantenimiento,
         p.superficie_terreno_m2, p.superficie_construccion_m2, p.recamaras, p.banos, p.estacionamientos,
         p.direccion_completa, p.colonia_municipio_estado, p.coordenadas_lat_lng,
-        p.descripcion_comercial, p.galeria_fotos_urls, p.acepta_credito_hipotecario, p.created_at,
+        p.descripcion_comercial, p.galeria_fotos_urls, p.galeria_videos_urls, p.acepta_credito_hipotecario, p.created_at,
         u.nombre AS asesor_nombre, u.whatsapp_numero AS asesor_whatsapp, u.codigo_referido AS asesor_codigo_referido,
         c.tipo_exclusividad
       FROM propiedades_individuales p
@@ -492,6 +492,68 @@ adminRouter.put('/operaciones/comisiones/:opId/estatus', authMiddleware.requireR
     res.json(rows[0]);
   } catch (error) {
     res.status(500).json({ error: 'Error al actualizar estatus de comisión' });
+  }
+});
+
+// 8. Expediente Multimedia y Documentos (Fotos, Videos, Prediales, Pagos de Servicios, Libertades de Gravamen)
+adminRouter.get('/:id/archivos', async (req, res) => {
+  try {
+    const { rows } = await db.query(
+      `SELECT pa.*, u.nombre AS subido_por_nombre
+       FROM propiedades_archivos pa
+       LEFT JOIN usuarios u ON u.id = pa.subido_por_id
+       WHERE pa.propiedad_id = $1
+       ORDER BY pa.created_at DESC`,
+      [req.params.id]
+    );
+    res.json(rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al obtener expediente de archivos' });
+  }
+});
+
+adminRouter.post('/:id/archivos', async (req, res) => {
+  const { categoria, titulo, archivo_url, mime_type, tamano_bytes } = req.body;
+  if (!categoria || !titulo || !archivo_url) {
+    return res.status(400).json({ error: 'Categoría, título y archivo/URL son obligatorios.' });
+  }
+  try {
+    const { rows } = await db.query(
+      `INSERT INTO propiedades_archivos (propiedad_id, categoria, titulo, archivo_url, mime_type, tamano_bytes, subido_por_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+      [req.params.id, categoria, titulo.trim(), archivo_url.trim(), mime_type || '', Number(tamano_bytes || 0), req.user?.id || null]
+    );
+
+    if (categoria === 'FOTO') {
+      await db.query(
+        `UPDATE propiedades_individuales
+         SET galeria_fotos_urls = COALESCE(galeria_fotos_urls, '[]'::jsonb) || $1::jsonb
+         WHERE id = $2`,
+        [JSON.stringify([archivo_url.trim()]), req.params.id]
+      );
+    } else if (categoria === 'VIDEO') {
+      await db.query(
+        `UPDATE propiedades_individuales
+         SET galeria_videos_urls = COALESCE(galeria_videos_urls, '[]'::jsonb) || $1::jsonb
+         WHERE id = $2`,
+        [JSON.stringify([archivo_url.trim()]), req.params.id]
+      );
+    }
+
+    res.status(201).json(rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al subir archivo al expediente' });
+  }
+});
+
+adminRouter.delete('/archivos/:archivoId', async (req, res) => {
+  try {
+    await db.query('DELETE FROM propiedades_archivos WHERE id = $1', [req.params.archivoId]);
+    res.json({ deleted: true });
+  } catch (error) {
+    res.status(500).json({ error: 'Error al eliminar archivo' });
   }
 });
 
