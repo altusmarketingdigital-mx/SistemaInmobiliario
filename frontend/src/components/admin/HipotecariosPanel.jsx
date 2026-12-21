@@ -1,5 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Landmark, MessageCircle, Settings2, FileCheck2, Plus, UserCheck, X } from 'lucide-react';
+import {
+  Landmark,
+  MessageCircle,
+  Settings2,
+  FileCheck2,
+  Plus,
+  UserCheck,
+  FolderOpen,
+  Upload,
+  ExternalLink,
+  Trash2,
+  X,
+} from 'lucide-react';
 import api from '../../api';
 import { buildWhatsAppUrl } from '../../utils/referral';
 
@@ -10,6 +22,15 @@ const ESTATUS_LIST = [
   'APROBADO',
   'RECHAZADO',
   'ESCRITURADO',
+];
+
+const DOC_CATEGORIES = [
+  { value: 'ESCRITURAS', label: 'Escrituras' },
+  { value: 'LIBERTAD_GRAVAMEN', label: 'Libertad de Gravamen' },
+  { value: 'PREDIAL', label: 'Predial' },
+  { value: 'RECIBO_AGUA', label: 'Recibo del Agua' },
+  { value: 'AVALUO', label: 'Avalúo' },
+  { value: 'OTRO_DOCUMENTO', label: 'Otro Documento' },
 ];
 
 export default function HipotecariosPanel({ userRole }) {
@@ -23,7 +44,21 @@ export default function HipotecariosPanel({ userRole }) {
 
   const [showNuevaModal, setShowNuevaModal] = useState(false);
   const [showInversionistaModal, setShowInversionistaModal] = useState(null);
+  const [showDocsModal, setShowDocsModal] = useState(null);
   const [invForm, setInvForm] = useState({ inversionista_id: '', inversionista_nombre: '', tipo_credito: 'INVERSIONISTA' });
+
+  const [propEditForm, setPropEditForm] = useState({
+    propiedad_descripcion: '',
+    propiedad_direccion_completa: '',
+    avaluo_monto: '',
+    avaluo_fecha: '',
+  });
+  const [docUpload, setDocUpload] = useState({
+    categoria: 'ESCRITURAS',
+    titulo: '',
+    archivo_url: '',
+    mime_type: '',
+  });
 
   const [nuevaSol, setNuevaSol] = useState({
     nombre_solicitante: '',
@@ -37,6 +72,10 @@ export default function HipotecariosPanel({ userRole }) {
     ingreso_mensual_comprobable: '',
     inversionista_id: '',
     inversionista_nombre: '',
+    propiedad_descripcion: '',
+    propiedad_direccion_completa: '',
+    avaluo_monto: '',
+    avaluo_fecha: '',
   });
 
   const isAdmin = userRole === 'ADMIN';
@@ -49,9 +88,14 @@ export default function HipotecariosPanel({ userRole }) {
         api.get('/hipotecarios/config'),
         api.get('/admin/inversionistas').catch(() => ({ data: [] })),
       ]);
-      setSolicitudes(sRes.data || []);
+      const list = sRes.data || [];
+      setSolicitudes(list);
       setTasaDefault(cfgRes.data?.tasa_estimada_anual || 10.5);
       setInversionistas(invRes.data || []);
+      if (showDocsModal) {
+        const refreshed = list.find((x) => x.id === showDocsModal.id);
+        if (refreshed) setShowDocsModal(refreshed);
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -112,6 +156,8 @@ export default function HipotecariosPanel({ userRole }) {
         ingreso_mensual_comprobable: Number(nuevaSol.ingreso_mensual_comprobable || 0),
         inversionista_id: nuevaSol.inversionista_id || null,
         inversionista_nombre: nuevaSol.inversionista_nombre || null,
+        avaluo_monto: nuevaSol.avaluo_monto ? Number(nuevaSol.avaluo_monto) : null,
+        avaluo_fecha: nuevaSol.avaluo_fecha || null,
       });
       setShowNuevaModal(false);
       setNuevaSol({
@@ -126,6 +172,10 @@ export default function HipotecariosPanel({ userRole }) {
         ingreso_mensual_comprobable: '',
         inversionista_id: '',
         inversionista_nombre: '',
+        propiedad_descripcion: '',
+        propiedad_direccion_completa: '',
+        avaluo_monto: '',
+        avaluo_fecha: '',
       });
       loadData();
     } catch (err) {
@@ -141,6 +191,75 @@ export default function HipotecariosPanel({ userRole }) {
       setTasaDefault(Number(nueva));
     } catch (e) {
       alert('Error al actualizar tasa');
+    }
+  };
+
+  const openDocsModal = (s) => {
+    setShowDocsModal(s);
+    setPropEditForm({
+      propiedad_descripcion: s.propiedad_descripcion || '',
+      propiedad_direccion_completa: s.propiedad_direccion_completa || '',
+      avaluo_monto: s.avaluo_monto || '',
+      avaluo_fecha: s.avaluo_fecha ? String(s.avaluo_fecha).slice(0, 10) : '',
+    });
+    setDocUpload({ categoria: 'ESCRITURAS', titulo: '', archivo_url: '', mime_type: '' });
+  };
+
+  const handleSavePropiedadAvaluo = async (e) => {
+    e.preventDefault();
+    if (!showDocsModal) return;
+    try {
+      await api.put(`/admin/hipotecarios/${showDocsModal.id}`, propEditForm);
+      await loadData();
+      alert('Datos de la propiedad y avalúo actualizados.');
+    } catch (err) {
+      alert('Error al guardar datos de propiedad');
+    }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 6 * 1024 * 1024) {
+      alert('El archivo excede 6 MB. Puedes pegar un enlace de Google Drive / Storage.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setDocUpload((prev) => ({
+        ...prev,
+        titulo: prev.titulo || file.name,
+        archivo_url: String(reader.result || ''),
+        mime_type: file.type,
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubirDocumento = async (e) => {
+    e.preventDefault();
+    if (!showDocsModal || !docUpload.archivo_url) {
+      alert('Selecciona un archivo o pega una URL.');
+      return;
+    }
+    try {
+      const res = await api.post(`/admin/hipotecarios/${showDocsModal.id}/documentos`, docUpload);
+      setShowDocsModal(res.data);
+      setDocUpload({ categoria: 'ESCRITURAS', titulo: '', archivo_url: '', mime_type: '' });
+      loadData();
+    } catch (err) {
+      alert(err.response?.data?.error || 'Error al subir documento');
+    }
+  };
+
+  const handleEliminarDocumento = async (docId) => {
+    if (!showDocsModal) return;
+    try {
+      const res = await api.delete(`/admin/hipotecarios/${showDocsModal.id}/documentos/${docId}`);
+      setShowDocsModal(res.data);
+      loadData();
+    } catch (err) {
+      alert('Error al eliminar documento');
     }
   };
 
@@ -200,14 +319,14 @@ export default function HipotecariosPanel({ userRole }) {
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <table className="w-full text-left text-xs min-w-[980px]">
+        <table className="w-full text-left text-xs min-w-[1040px]">
           <thead className="bg-[#F8FAFC] border-b border-slate-200 text-slate-500 uppercase">
             <tr>
               <th className="p-4">Folio / Solicitante</th>
               <th className="p-4">Tipo Crédito</th>
               <th className="p-4">Inversionista / Fondeador</th>
-              <th className="p-4">Monto Solicitado</th>
-              <th className="p-4">Mensualidad Est.</th>
+              <th className="p-4">Propiedad &amp; Avalúo</th>
+              <th className="p-4">Monto &amp; Mensualidad</th>
               <th className="p-4">Estatus Trámite</th>
               <th className="p-4">Acciones</th>
             </tr>
@@ -224,6 +343,7 @@ export default function HipotecariosPanel({ userRole }) {
             ) : (
               filtered.map((s) => {
                 const invDisplay = s.inversionista_registrado_nombre || s.inversionista_nombre;
+                const docsCount = Array.isArray(s.documentos_expediente) ? s.documentos_expediente.length : 0;
                 return (
                   <tr key={s.id} className="hover:bg-slate-50">
                     <td className="p-4">
@@ -269,12 +389,22 @@ export default function HipotecariosPanel({ userRole }) {
                         {invDisplay ? 'Cambiar Inversionista' : '+ Asignar Inversionista'}
                       </button>
                     </td>
+                    <td className="p-4 max-w-[220px]">
+                      <div className="font-semibold text-[#0F172A] truncate">
+                        {s.propiedad_descripcion || s.propiedad_titulo || 'Inmueble en garantía'}
+                      </div>
+                      {s.propiedad_direccion_completa && (
+                        <div className="text-[11px] text-slate-500 truncate">{s.propiedad_direccion_completa}</div>
+                      )}
+                      {s.avaluo_monto && (
+                        <div className="text-[11px] font-bold text-amber-700 mt-0.5">
+                          Avalúo: ${Number(s.avaluo_monto).toLocaleString('es-MX')}
+                        </div>
+                      )}
+                    </td>
                     <td className="p-4">
                       <div className="font-bold text-[#0F172A]">${Number(s.monto_solicitado).toLocaleString('es-MX')}</div>
-                      <div className="text-slate-500">Valor: ${Number(s.valor_propiedad).toLocaleString('es-MX')}</div>
-                    </td>
-                    <td className="p-4 font-bold text-[#059669]">
-                      ${Number(s.mensualidad_estimada).toLocaleString('es-MX')}/mes
+                      <div className="font-bold text-[#059669]">${Number(s.mensualidad_estimada).toLocaleString('es-MX')}/mes</div>
                     </td>
                     <td className="p-4">
                       <select
@@ -291,6 +421,13 @@ export default function HipotecariosPanel({ userRole }) {
                       <div className="flex flex-wrap gap-1.5">
                         <button
                           type="button"
+                          onClick={() => openDocsModal(s)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-amber-600 text-white font-bold"
+                        >
+                          <FolderOpen className="w-3.5 h-3.5 text-amber-400" /> Propiedad &amp; Docs ({docsCount})
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => {
                             setSelectedSol(s);
                             setNotas(s.notas_broker || '');
@@ -302,7 +439,7 @@ export default function HipotecariosPanel({ userRole }) {
                         <a
                           href={buildWhatsAppUrl(
                             s.telefono_whatsapp,
-                            `Hola ${s.nombre_solicitante}, te contactamos de Invertickets SAPI respecto a tu solicitud de crédito (${s.folio_credito}).`
+                            `Hola ${s.nombre_solicitante}, te contactamos de EKOALIANZA / Invertickets SAPI respecto a tu solicitud de crédito (${s.folio_credito}).`
                           )}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -319,6 +456,148 @@ export default function HipotecariosPanel({ userRole }) {
           </tbody>
         </table>
       </div>
+
+      {/* MODAL PROPIEDAD, DIRECCIÓN, AVALÚO Y DOCUMENTOS */}
+      {showDocsModal && (
+        <div className="fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden">
+            <div className="bg-[#0F172A] text-white px-6 py-4 flex items-center justify-between gap-4">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-400 block">
+                  Expediente de Propiedad en Garantía · {showDocsModal.folio_credito}
+                </span>
+                <h3 className="font-bold text-base">{showDocsModal.nombre_solicitante}</h3>
+              </div>
+              <button type="button" onClick={() => setShowDocsModal(null)} className="p-2 rounded-xl text-slate-300 hover:bg-white/10">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto space-y-6 text-xs">
+              {/* Datos de la Propiedad y Avalúo */}
+              <form onSubmit={handleSavePropiedadAvaluo} className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-3">
+                <div className="font-bold text-[#0F172A] uppercase tracking-wider">Datos de la Propiedad y Avalúo</div>
+                <input
+                  type="text"
+                  placeholder="Descripción de la propiedad (ej. Casa 2 niveles, 240 m², 3 recámaras)"
+                  value={propEditForm.propiedad_descripcion}
+                  onChange={(e) => setPropEditForm({ ...propEditForm, propiedad_descripcion: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white"
+                />
+                <input
+                  type="text"
+                  placeholder="Dirección completa de la propiedad (Calle, No., Colonia, Municipio, Estado, CP)"
+                  value={propEditForm.propiedad_direccion_completa}
+                  onChange={(e) => setPropEditForm({ ...propEditForm, propiedad_direccion_completa: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white"
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="number"
+                    placeholder="Monto del Avalúo ($ MXN)"
+                    value={propEditForm.avaluo_monto}
+                    onChange={(e) => setPropEditForm({ ...propEditForm, avaluo_monto: e.target.value })}
+                    className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white"
+                  />
+                  <input
+                    type="date"
+                    value={propEditForm.avaluo_fecha}
+                    onChange={(e) => setPropEditForm({ ...propEditForm, avaluo_fecha: e.target.value })}
+                    className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white"
+                  />
+                </div>
+                <div className="flex justify-end">
+                  <button type="submit" className="px-4 py-2 rounded-xl bg-[#0F172A] text-white font-bold">
+                    Guardar Datos de Propiedad
+                  </button>
+                </div>
+              </form>
+
+              {/* Subir documentos de la propiedad */}
+              <form onSubmit={handleSubirDocumento} className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+                <div className="font-bold text-amber-900 uppercase tracking-wider">
+                  Subir Documentos de la Propiedad (Escrituras, Libertad de Gravamen, Predial, Agua)
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <select
+                    value={docUpload.categoria}
+                    onChange={(e) => setDocUpload({ ...docUpload, categoria: e.target.value })}
+                    className="px-3 py-2.5 rounded-xl border border-amber-200 bg-white font-bold"
+                  >
+                    {DOC_CATEGORIES.map((c) => (
+                      <option key={c.value} value={c.value}>{c.label}</option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Título (ej. Escritura 4521, Recibo Agua Oct)"
+                    value={docUpload.titulo}
+                    onChange={(e) => setDocUpload({ ...docUpload, titulo: e.target.value })}
+                    className="px-3 py-2.5 rounded-xl border border-amber-200 bg-white"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                  <label className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-amber-400 bg-white cursor-pointer font-semibold text-[#0F172A]">
+                    <Upload className="w-4 h-4 text-amber-600" />
+                    <span>{docUpload.archivo_url.startsWith('data:') ? 'Archivo listo para subir' : 'Subir PDF o Imagen'}</span>
+                    <input type="file" accept=".pdf,image/*" onChange={handleFileChange} className="hidden" />
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="O pega URL del documento"
+                    value={docUpload.archivo_url.startsWith('data:') ? '' : docUpload.archivo_url}
+                    onChange={(e) => setDocUpload({ ...docUpload, archivo_url: e.target.value })}
+                    className="px-3 py-2.5 rounded-xl border border-amber-200 bg-white"
+                  />
+                </div>
+                <div className="flex justify-end">
+                  <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#059669] text-white font-bold">
+                    <Upload className="w-3.5 h-3.5" /> Adjuntar Documento
+                  </button>
+                </div>
+              </form>
+
+              {/* Listado de documentos */}
+              <div className="space-y-2">
+                <div className="font-bold text-[#0F172A] uppercase tracking-wider">Documentos Adjuntos</div>
+                {!Array.isArray(showDocsModal.documentos_expediente) || showDocsModal.documentos_expediente.length === 0 ? (
+                  <p className="text-slate-400 py-3">Aún no hay documentos adjuntos en esta solicitud.</p>
+                ) : (
+                  showDocsModal.documentos_expediente.map((d) => (
+                    <div key={d.id} className="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                      <div>
+                        <span className="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px] mr-2">
+                          {(d.categoria || '').replace(/_/g, ' ')}
+                        </span>
+                        <strong className="text-[#0F172A]">{d.titulo}</strong>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={d.archivo_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download={d.archivo_url?.startsWith('data:') ? d.titulo : undefined}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0F172A] text-white font-bold"
+                        >
+                          <ExternalLink className="w-3 h-3" /> Ver
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleEliminarDocumento(d.id)}
+                          className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODAL ASIGNAR INVERSIONISTA (PERSONA FÍSICA) */}
       {showInversionistaModal && (
@@ -485,6 +764,43 @@ export default function HipotecariosPanel({ userRole }) {
                   />
                 </div>
               )}
+
+              {/* Datos de la Propiedad y Avalúo */}
+              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-2">
+                <span className="text-[11px] font-bold uppercase text-slate-600 block">
+                  Datos de la Propiedad en Garantía y Avalúo
+                </span>
+                <input
+                  type="text"
+                  placeholder="Datos de la propiedad (ej. Casa habitación 2 plantas, 240 m²)"
+                  value={nuevaSol.propiedad_descripcion}
+                  onChange={(e) => setNuevaSol({ ...nuevaSol, propiedad_descripcion: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Dirección completa (Calle, No., Colonia, Municipio, Estado, CP)"
+                  value={nuevaSol.propiedad_direccion_completa}
+                  onChange={(e) => setNuevaSol({ ...nuevaSol, propiedad_direccion_completa: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="number"
+                    placeholder="Monto del Avalúo ($)"
+                    value={nuevaSol.avaluo_monto}
+                    onChange={(e) => setNuevaSol({ ...nuevaSol, avaluo_monto: e.target.value })}
+                    className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs"
+                  />
+                  <input
+                    type="date"
+                    title="Fecha del Avalúo"
+                    value={nuevaSol.avaluo_fecha}
+                    onChange={(e) => setNuevaSol({ ...nuevaSol, avaluo_fecha: e.target.value })}
+                    className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs"
+                  />
+                </div>
+              </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <input
